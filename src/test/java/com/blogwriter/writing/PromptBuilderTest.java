@@ -28,7 +28,7 @@ class PromptBuilderTest {
     @Test
     void 위치_정보를_적었을_때만_자리를_남기라고_한다() {
         Memo info = Memo.of(Category.RESTAURANT, Map.of("name", "온기국수", "area", "연남동", "phone", "02-000-0000"));
-        assertTrue(builder.writing(info, Mood.PLAIN, "", List.of()).contains("도입부 → [위치 정보] → "));
+        assertTrue(builder.writing(info, Mood.PLAIN, "", List.of()).contains("\n2. [위치 정보]\n3. 예약·방문 정보와 기대한 점\n"));
         assertFalse(builder.writing(memo, Mood.PLAIN, "", List.of()).contains("[위치 정보]"));
     }
 
@@ -50,5 +50,9 @@ class PromptBuilderTest {
         assertEquals("400~700자", builder.targetLength(memo));
         assertEquals("1,000~1,500자",
                 builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가".repeat(300)))));
+        assertEquals("1,800~2,500자",
+                builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가".repeat(600)))));
+        assertEquals("400~700자",
+                builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("parking", "가".repeat(600)))));
     }
 }

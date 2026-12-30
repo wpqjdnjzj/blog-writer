@@ -27,7 +27,7 @@
             <li>
                 <a href="${root}/memo?category=${category.name()}">
                     <strong>${category.label}</strong>
-                    <span>${category.outline[1]}, ${category.outline[2]}</span>
+                    <span>${category.summary}</span>
                 </a>
             </li>
         </c:forEach>

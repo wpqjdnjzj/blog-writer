@@ -37,7 +37,7 @@ class FormCatalogTest {
     void 없는_이름을_받으면_카테고리는_null_분위기는_기본값이다() {
         assertEquals(null, Category.from("없음"));
         assertEquals(null, Category.from(null));
-        assertEquals(Mood.FRIENDLY, Mood.from(null));
+        assertEquals(Mood.MINE, Mood.from(null));
         assertTrue(Mood.from("calm") == Mood.CALM);
     }
 }

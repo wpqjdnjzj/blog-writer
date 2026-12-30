@@ -1,18 +1,22 @@
 package com.blogwriter.writing;
 
+import com.blogwriter.form.Category;
 import com.blogwriter.form.FormField;
 import com.blogwriter.form.Memo;
 import com.blogwriter.form.Mood;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /** AI 채팅에 붙여넣을 지시문을 만듭니다. */
 public class PromptBuilder {
 
-    private static final String INFO_RULE = "- 도입부가 끝나면 한 줄에 " + InfoBlock.MARK + "라고만 써."
+    private static final String INFO_RULE = "- " + InfoBlock.MARK + " 순서에는 다른 말 없이 " + InfoBlock.MARK + "라고만 한 줄 써."
             + " 주소, 영업시간, 전화번호, 주차 안내를 내가 그 자리에 직접 넣을 거니까 본문에 목록으로 다시 쓰지 마.\n";
+    private static final String LINE_RULE = "- 휴대폰에서 읽기 편하게 한 줄을 15~30자쯤에서 자연스럽게 끊어 줄을 바꾸고, 2~5줄마다 한 줄을 비워.";
 
-    /** 메모를 블로그 글로 다듬는 지시문입니다. */
+    /** 메모를 블로그 본문으로 다듬는 지시문입니다. 꿀팁, FAQ, 결론은 본문을 확인한 뒤 ending으로 따로 씁니다. */
     public String writing(Memo memo, Mood mood, String nickname, List<String> keywords) {
         InfoBlock info = InfoBlock.of(memo);
         String prompt = """
@@ -30,11 +34,12 @@ public class PromptBuilder {
                 [글 순서]
                 %s
                 메모에 내용이 없는 순서는 건너뛰어.
+                꿀팁, 자주 묻는 질문, 요약은 쓰지 마. 본문을 확인한 다음 따로 쓸 거야.
 
                 [형식]
                 - 첫 줄은 "제목: ..."으로 시작하고, 제목은 35자 이내로 써.
-                - 중제목은 "■ 중제목"처럼 한 줄로 써. #, *, - 같은 마크다운 기호는 쓰지 마.
-                - 한 문단은 2~3문장으로 나눠.
+                - 중제목은 "■ %s"처럼 한 줄로 써. 도입부에는 중제목을 붙이지 마. #, *, - 같은 마크다운 기호는 쓰지 마.
+                %s
                 - 길이는 공백 제외 %s 정도. 채울 내용이 없으면 더 짧아도 돼.
                 - 완성된 글만 출력하고 설명은 붙이지 마.
                 """.formatted(
@@ -43,14 +48,16 @@ public class PromptBuilder {
                 mood.getLabel(),
                 mood.getGuide(),
                 nickname.isBlank() ? "닉네임 없이 시작해." : "글 첫머리에 닉네임(\"" + nickname + "\")을 분위기에 맞게 넣어.",
-                "도입부 → " + (info.isEmpty() ? "" : InfoBlock.MARK + " → ") + String.join(" → ", memo.category().getOutline()),
+                order(memo, info),
+                headingExample(memo),
+                LINE_RULE,
                 targetLength(memo));
         if (!keywords.isEmpty()) {
             prompt += """
 
                     [자연스럽게 넣을 단어]
                     %s
-                    - 하나는 제목이나 첫 문단에 넣고, 나머지는 글 전체에 각각 1~2번만 써.
+                    - 하나는 제목이나 첫 문단에 넣고, 나머지는 중제목과 본문에 각각 1~2번만 써.
                     - 단어를 나열하지 말고, 문장이 어색해지면 빼.
                     """.formatted(String.join(", ", keywords));
         }
@@ -69,6 +76,24 @@ public class PromptBuilder {
                 """ + memo.toLines() + "\n\n[글]\n" + post;
     }
 
+    private String order(Memo memo, InfoBlock info) {
+        List<String> steps = new ArrayList<>();
+        steps.add("도입부: 인사 → 무엇을 하러 어디에 다녀왔는지 → 한눈에 보는 좋은 점 → 후기를 참고해 달라는 말");
+        if (!info.isEmpty()) {
+            steps.add(InfoBlock.MARK);
+        }
+        steps.addAll(memo.category().getOutline());
+        return IntStream.range(0, steps.size())
+                .mapToObj(i -> (i + 1) + ". " + steps.get(i))
+                .collect(Collectors.joining("\n"));
+    }
+
+    /** "연남동 온기국수 방문 후기"처럼 지역과 이름이 들어간 중제목을 예로 보여 줍니다. */
+    private String headingExample(Memo memo) {
+        String subject = memo.category() == Category.CONTENT ? memo.get("name") : memo.get("area") + " " + memo.get("name");
+        return (subject + " " + (memo.category() == Category.CONTENT ? "감상" : "방문 후기")).strip();
+    }
+
     private String emptyFieldRule(Memo memo) {
         List<FormField> empty = memo.emptyFields();
         if (empty.isEmpty()) {
@@ -78,12 +103,18 @@ public class PromptBuilder {
                 + empty.stream().map(FormField::label).collect(Collectors.joining(", ")) + "\n";
     }
 
-    /** 메모가 적은데 긴 글을 요구하면 AI가 내용을 지어내므로 메모 양에 맞춥니다. */
+    /** 메모가 적은데 긴 글을 요구하면 AI가 내용을 지어내므로 메모 양에 맞춥니다. 위치 안내는 따로 넣으므로 세지 않습니다. */
     String targetLength(Memo memo) {
-        int length = memo.text().replaceAll("\\s", "").length();
+        int length = memo.filledFields().stream()
+                .filter(field -> !InfoBlock.contains(field.id()))
+                .mapToInt(field -> memo.get(field.id()).replaceAll("\\s", "").length())
+                .sum();
         if (length < 120) {
             return "400~700자";
         }
-        return length < 300 ? "700~1,000자" : "1,000~1,500자";
+        if (length < 300) {
+            return "700~1,000자";
+        }
+        return length < 600 ? "1,000~1,500자" : "1,800~2,500자";
     }
 }

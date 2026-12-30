@@ -32,13 +32,15 @@ public final class FormCatalog {
                     half("main", "메뉴 이름", "예: 들기름 막국수"),
                     half("price", "가격", "예: 11,000원"),
                     longer("review", "대표 메뉴를 먹어 본 느낌", "예: 들기름 향이 진하고 면이 쫄깃했어요"),
-                    full("feature", "모양이나 특징", "예: 김 가루가 듬뿍 올라가요"))),
+                    full("feature", "모양이나 특징", "예: 김 가루가 듬뿍 올라가요"),
+                    longer("combo", "맛있게 먹은 방법", "예: 열무김치를 올려 함께 먹으니 잘 어울렸어요"))),
             new FormSection("곁들인 메뉴", List.of(
-                    full("side", "곁들인 메뉴와 가격", "예: 메밀전 8,000원"),
+                    longer("basic", "기본으로 나온 음식", "예: 따뜻한 육수와 열무김치가 먼저 나왔어요"),
+                    full("side", "곁들인 메뉴와 가격", "예: 메밀전 8,000원, 왕만두 6,000원"),
                     longer("sideReview", "곁들인 메뉴를 먹어 본 느낌", "예: 가장자리가 바삭했어요"))),
             new FormSection("공간과 이용 정보", List.of(
                     longer("space", "공간 분위기", "예: 창가 자리가 넓고 조용해요"),
-                    full("tip", "대기·방문 정보", "예: 토요일 12시에 20분 기다렸어요"),
+                    longer("tip", "예약·대기 정보", "예: 예약은 받지 않고, 토요일 12시에 20분 기다렸어요"),
                     full("priceList", "다른 메뉴와 가격대", "예: 비빔국수 10,000원"))),
             new FormSection("마무리", List.of(
                     half("revisit", "다시 갈 생각", "예: 여름에 또 가고 싶어요"),
@@ -117,8 +119,12 @@ public final class FormCatalog {
                     "recommend", new Text("추천하고 싶은 사람", "예: 잔잔한 이야기를 좋아하는 분")));
 
     private static final Map<Category, Set<String>> HIDDEN = Map.of(
+            Category.CAFE, Set.of("basic"),
+            Category.PLACE, Set.of("basic", "combo"),
+            Category.LODGING, Set.of("basic", "combo"),
+            Category.BEAUTY, Set.of("basic", "combo"),
             Category.CONTENT,
-            Set.of("price", "sideReview", "tip", "priceList",
+            Set.of("basic", "combo", "price", "sideReview", "tip", "priceList",
                     "address", "directions", "hours", "phone", "freeParking", "parking", "link"));
 
     private FormCatalog() {

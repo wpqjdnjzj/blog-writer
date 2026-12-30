@@ -23,6 +23,10 @@ public class NumberReader {
     private static final String UNITS = "시간|분|층|호선|번|명|인분|인|개월|개|종류|가지|월|일|년|주|km|m|미터|평|석|테이블|잔|조각"
             + "|박|부작|화|회|%|퍼센트|세|살|대|배|kg|g|그램|ml|L|호|도";
 
+    /** "1. ", "Q1. ", "3줄 결론"처럼 순서나 제목에 쓴 숫자는 사실이 아니므로 읽지 않습니다. */
+    private static final Pattern NUMBERING = Pattern.compile(
+            "(?m)^[ \\t]*[QA]?\\d{1,2}[.)](?!\\d)|\\d\\uFE0F?\\u20E3|\\d줄(?= ?(?:결론|요약))");
+
     /** 위에 있는 규칙이 먼저 읽은 자리는 아래 규칙이 다시 읽지 않습니다. */
     private static final List<Rule> RULES = List.of(
             new Rule(Pattern.compile("0\\d{1,3}[-.\\s]\\d{3,4}[-.\\s]\\d{4}"),
@@ -40,6 +44,7 @@ public class NumberReader {
 
     public List<Mention> read(String text) {
         BitSet used = new BitSet(text.length());
+        NUMBERING.matcher(text).results().forEach(numbering -> used.set(numbering.start(), numbering.end()));
         List<Mention> mentions = new ArrayList<>();
         for (Rule rule : RULES) {
             Matcher matcher = rule.pattern().matcher(text);

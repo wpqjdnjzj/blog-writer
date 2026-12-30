@@ -138,8 +138,9 @@ class PriceChecker {
     private List<Token> findTokens(List<Mention> mentions) {
         List<Token> tokens = new ArrayList<>();
         for (Mention mention : mentions) {
-            mention.keys().stream().filter(key -> key.startsWith("money:"))
-                    .forEach(key -> tokens.add(new Token(mention.start(), mention.end(), null, key)));
+            // 주문 목록에서는 "막국수 11,000"처럼 "원"을 빼고 적기도 합니다.
+            mention.keys().stream().filter(key -> key.matches("money:.+|number:\\d{4,}"))
+                    .forEach(key -> tokens.add(new Token(mention.start(), mention.end(), null, key.replace("number:", "money:"))));
         }
         Map<String, String> words = menuWords();
         if (!words.isEmpty()) {

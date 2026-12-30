@@ -3,6 +3,10 @@ package com.blogwriter.form;
 /** 글의 분위기입니다. guide는 AI에게 전하는 문체 설명이고, sample은 화면에 보여 주는 예시 문장입니다. */
 public enum Mood {
 
+    MINE("내 말투로", "기대하고 갔는데 진짜 야무졌어요 ㅎㅎ ⭐",
+            "해요체로 친한 이웃에게 신나서 들려주듯 써. '~했는데요', '~거든요', '~더라고요'를 번갈아 쓰고,"
+                    + " 'ㅎㅎ'와 'ㅋㅋㅋ', 느낌표, 말줄임표를 곳곳에 섞어."
+                    + " 가끔 '그렇죠?'처럼 읽는 사람에게 말을 걸고, 이모지는 강조하고 싶은 곳에만 한두 개 써."),
     FRIENDLY("친근하게", "여기는 다음에 또 오려고 저장해 뒀어요 😊",
             "가까운 이웃에게 이야기하듯 편안한 해요체. 이모지는 문단마다 하나 정도만 사용."),
     PLAIN("정보 위주로", "가격과 이용 시간부터 정리했습니다.",
@@ -36,13 +40,13 @@ public enum Mood {
         return guide;
     }
 
-    /** 이름이 맞는 분위기가 없으면 기본값인 FRIENDLY를 돌려줍니다. */
+    /** 이름이 맞는 분위기가 없으면 기본값인 MINE을 돌려줍니다. */
     public static Mood from(String name) {
         for (Mood mood : values()) {
             if (mood.name().equalsIgnoreCase(name)) {
                 return mood;
             }
         }
-        return FRIENDLY;
+        return MINE;
     }
 }

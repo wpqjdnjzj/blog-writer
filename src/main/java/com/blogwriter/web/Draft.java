@@ -18,7 +18,7 @@ public class Draft implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private Category category;
-    private Mood mood = Mood.FRIENDLY;
+    private Mood mood = Mood.MINE;
     private String nickname = "";
     private Map<String, String> values = new HashMap<>();
     private List<String> keywords = new ArrayList<>();

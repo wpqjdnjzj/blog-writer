@@ -59,7 +59,7 @@ public class FactChecker {
         findings.addAll(new PriceChecker(post, mentions, memo, numberReader).findings());
         findings.addAll(findTopics(post, allowed));
         findings.sort(Comparator.comparingInt(finding -> finding.spans().get(0).start()));
-        List<KeywordUsage> usages = keywords.stream().map(word -> new KeywordUsage(word, count(post, word))).toList();
+        List<KeywordUsage> usages = keywords.stream().map(word -> new KeywordUsage(word, count(post, word), post.length())).toList();
         return new CheckResult(post, findings, findMissing(post, mentions, memo), usages);
     }
 
@@ -83,6 +83,10 @@ public class FactChecker {
     private boolean isKnown(String key, Set<String> known) {
         if (known.contains(key)) {
             return true;
+        }
+        if (key.startsWith("number:")) {
+            // 주문 목록에 "막국수 11,000"처럼 "원"을 빼고 적은 가격입니다.
+            return known.contains(key.replace("number:", "money:"));
         }
         boolean hasUnit = key.startsWith("money:") || key.startsWith("count:");
         return hasUnit && known.contains("number:" + key.replaceAll("^\\w+:|[^\\d.]+$", ""));

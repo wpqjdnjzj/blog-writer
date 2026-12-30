@@ -18,7 +18,8 @@ class KeywordSuggesterTest {
     @Test
     void 지역과_업종과_메뉴를_조합한다() {
         assertEquals(
-                List.of("강남역 맛집", "강남역 맛집 추천", "강남역 막국수", "온기국수", "온기국수 후기"),
+                List.of("강남역 맛집", "강남역 맛집 추천", "강남역 막국수", "강남역 막국수 맛집", "강남역 온기국수",
+                        "온기국수", "온기국수 후기"),
                 suggest(Category.RESTAURANT, Map.of("name", "온기국수", "area", "강남역", "main", "막국수")));
     }
 

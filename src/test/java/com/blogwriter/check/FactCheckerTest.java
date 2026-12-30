@@ -118,6 +118,22 @@ class FactCheckerTest {
     void 고른_단어가_쓰인_횟수를_센다() {
         List<KeywordUsage> usages = check("연남동 맛집 ".repeat(5), Map.of(), "연남동 맛집", "연남동 국수").keywords();
         assertTrue(usages.get(0).isTooMany() && usages.get(1).isUnused());
+        assertTrue(!check("연남동 맛집 ".repeat(5) + "가".repeat(1500), Map.of(), "연남동 맛집").keywords().get(0).isTooMany());
+    }
+
+    @Test
+    void 순서와_제목에_쓴_숫자는_읽지_않는다() {
+        assertEquals(List.of(), labels("3줄 결론\n1. 맛있어요.\n2) 넓어요.\n3️⃣ 가까워요.\nQ1. 어때요?", Map.of()));
+        assertEquals(List.of("3명"), labels("1. 3명이 갔어요.", Map.of()));
+        assertEquals(List.of("1.5"), labels("1.5배 맛있어요".replace("배", ""), Map.of()));
+    }
+
+    @Test
+    void 원을_빼고_적은_가격도_메모와_비교한다() {
+        Map<String, String> memo = Map.of("main", "막국수", "price", "11,000원", "side", "메밀전 8,000원");
+        assertEquals(List.of(), labels("막국수 11,000\n메밀전 8,000", memo));
+        assertEquals(List.of("막국수", "메밀전"), labels("막국수 8,000\n메밀전 11,000", memo));
+        assertEquals(List.of("12,000"), labels("막국수 12,000", memo));
     }
 
     @Test

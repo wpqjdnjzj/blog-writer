@@ -57,7 +57,13 @@ public class KeywordSuggester {
         List<String> areas = split(memo.get("area"));
         for (String area : areas) {
             memo.category().getSearchWords().forEach(word -> found.putIfAbsent(area + " " + word, "지역 + 업종"));
-            split(memo.get("main")).forEach(main -> found.putIfAbsent(area + " " + main, "지역 + 대표 항목"));
+            split(memo.get("main")).forEach(main -> {
+                found.putIfAbsent(area + " " + main, "지역 + 대표 항목");
+                if (memo.category() == Category.RESTAURANT) {
+                    found.putIfAbsent(area + " " + main + " 맛집", "지역 + 대표 항목 + 업종");
+                }
+            });
+            found.putIfAbsent(area + " " + name, "지역 + 이름");
         }
         found.putIfAbsent(name, "이름");
         found.putIfAbsent(name + " 후기", "이름");
