@@ -17,8 +17,8 @@ import java.util.List;
 public class MemoServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
-    private static final int MAX_NICKNAME = 20;
-    private static final int MAX_VALUE = 3_000;
+    static final int MAX_NICKNAME = 20;
+    static final int MAX_VALUE = 3_000;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

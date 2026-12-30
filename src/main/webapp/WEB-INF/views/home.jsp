@@ -11,10 +11,11 @@
 
     <c:if test="${not empty draft.category}">
         <div class="resume">
-            <p>쓰던 글이 있습니다: <strong><c:out value="${empty draft.values['name'] ? draft.category.label : draft.values['name']}"/></strong></p>
+            <p>쓰던 글이 있습니다: <strong><c:out value="${empty draft.values['name'] ? draft.category.label : draft.values['name']}"/></strong><br>
+                <small>쓰던 글은 이 기기의 브라우저에만 보관합니다.</small></p>
             <div class="actions">
                 <a class="button primary" href="${root}/memo">이어서 쓰기</a>
-                <form method="post" action="${root}/" data-confirm="쓰던 글을 지우고 새로 시작할까요?">
+                <form method="post" action="${root}/" data-confirm="쓰던 글을 지우고 새로 시작할까요?" data-forget>
                     <button class="button" name="action" value="reset">지우고 새로 쓰기</button>
                 </form>
             </div>

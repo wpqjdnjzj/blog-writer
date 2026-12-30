@@ -3,10 +3,64 @@
 
 const $ = (id) => document.getElementById(id);
 
-// 지우기 전에 한 번 묻기
-document.addEventListener('submit', (event) => {
-    const message = event.target.dataset.confirm;
-    if (message && !confirm(message)) event.preventDefault();
+// 쓰던 글을 이 브라우저에 맡겨 두기. 무료 서버는 쓰지 않으면 꺼지고, 그때 서버에 있던 글이 사라진다
+const SAVED = 'blog-writer';
+
+function save(backup) {
+    if (backup) localStorage.setItem(SAVED, new URLSearchParams(new FormData(backup)).toString());
+}
+
+// 서버를 깨우고, 서버에 글이 없으면 맡겨 둔 글로 되살리기
+async function revive() {
+    const slow = setTimeout(() => { $('waking').hidden = false; }, 1500);
+    const body = new URLSearchParams(`${localStorage.getItem(SAVED) ?? ''}&action=resume`);
+    try {
+        for (let tries = 0; tries < 60; tries++) {
+            // 서버가 켜지는 동안에는 연결이 안 되거나 안내 화면이 대신 온다
+            const response = await fetch(document.body.dataset.home, { method: 'POST', body }).catch(() => null);
+            if (response?.status === 204) return true;
+            await new Promise((resolve) => { setTimeout(resolve, 2000); });
+        }
+        alert('서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+        return false;
+    } finally {
+        clearTimeout(slow);
+        $('waking').hidden = true;
+    }
+}
+
+// 뒤로 가기로 연 화면은 예전 내용일 수 있어 맡기지 않는다
+if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') save($('backup'));
+if ($('backup')) {
+    sessionStorage.removeItem(SAVED);
+} else if (localStorage.getItem(SAVED) && location.pathname === document.body.dataset.home) {
+    if (sessionStorage.getItem(SAVED)) {
+        // 되살렸는데도 글이 없으면 쓸 수 없는 내용이므로 버린다
+        localStorage.removeItem(SAVED);
+        sessionStorage.removeItem(SAVED);
+    } else {
+        revive().then((alive) => {
+            if (!alive) return;
+            sessionStorage.setItem(SAVED, 'revived');
+            location.reload();
+        });
+    }
+}
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && localStorage.getItem(SAVED)) revive();
+});
+
+// 보내기 전에 서버가 켜졌는지 확인하기. 지우는 버튼은 한 번 묻기
+document.addEventListener('submit', async (event) => {
+    const { target: form, submitter } = event;
+    if (form.method !== 'post' || 'ready' in form.dataset) return;
+    event.preventDefault();
+    if (form.dataset.confirm && !confirm(form.dataset.confirm)) return;
+    if (!await revive()) return;
+    if ('forget' in form.dataset) localStorage.removeItem(SAVED);
+    form.dataset.ready = '';
+    form.requestSubmit(submitter);
+    delete form.dataset.ready;
 });
 
 // 글자 수를 넘긴 붙여넣기는 브라우저가 말없이 자르므로 알려 주기
@@ -104,8 +158,12 @@ if (promptForm) {
         const response = await fetch(promptForm.action, { method: 'POST', body: new URLSearchParams(data) });
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const prompt = page.getElementById('prompt');
-        if (!prompt) location.reload();
-        else if (turn === latest) $('prompt').value = prompt.value;
+        if (!prompt) {
+            if (await revive()) location.reload();
+        } else if (turn === latest) {
+            $('prompt').value = prompt.value;
+            save(page.getElementById('backup'));
+        }
     });
 }
 

@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="${root}/css/style.css">
     <link rel="stylesheet" href="${root}/css/post.css">
 </head>
-<body>
+<body data-home="${root}/">
 <header class="top">
     <div class="top-inner">
         <a class="brand" href="${root}/">블로그작성기</a>
@@ -51,6 +51,12 @@
 <main>
     <jsp:doBody/>
 </main>
+<c:if test="${not empty draft.category}">
+    <form id="backup" hidden>
+        <c:forEach items="${draft.backup}" var="item"><input type="hidden" name="${item.name}" value="<c:out value="${item.value}"/>"></c:forEach>
+    </form>
+</c:if>
+<p id="waking" class="notice" role="status" hidden>서버를 깨우는 중입니다. 1분쯤 걸릴 수 있습니다. 쓰던 글은 그대로 있습니다.</p>
 <script src="${root}/js/app.js"></script>
 </body>
 </html>

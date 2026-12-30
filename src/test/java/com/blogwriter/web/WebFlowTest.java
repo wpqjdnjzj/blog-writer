@@ -13,8 +13,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.apache.catalina.startup.Tomcat;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,6 +26,8 @@ import org.junit.jupiter.api.Test;
 
 /** 내장 Tomcat을 켜고 실제 화면을 요청합니다. 테스트마다 새 세션을 씁니다. */
 class WebFlowTest {
+
+    private static final Pattern BACKUP = Pattern.compile("<input type=\"hidden\" name=\"([^\"]+)\" value=\"([^\"]*)\">");
 
     private static Tomcat tomcat;
     private static String base;
@@ -200,6 +206,57 @@ class WebFlowTest {
             assertTrue(body.contains("<mark>" + word + "</mark>"), word);
         }
         assertFalse(post("/", "action", "reset").body().contains("쓰던 글이 있습니다"));
+    }
+
+    @Test
+    void 서버에서_글이_사라져도_브라우저에_맡겨_둔_글로_되살린다() throws Exception {
+        get("/memo?category=RESTAURANT");
+        post("/memo", "nickname", "하루", "name", "온기국수", "area", "연남동", "main", "막국수", "price", "11,000원", "parking", "없어요",
+                "review", "\"쫄깃\"하고\n<b>진해요</b> & 좋아요");
+        post("/prompt", "mood", "CALM", "keyword", "연남동 맛집", "custom", "혼밥 국수");
+        post("/check", "post", "제목: 온기국수\n\n[위치 정보]\n\n■ 후기\n친구와 갔어요.", "confirm", "topic:함께 간 사람");
+        String[] saved = backup(post("/ending", "ending", "■ 3줄 결론\n1. 좋아요.").body());
+        String[] paths = {"/", "/memo", "/prompt", "/check", "/ending", "/design"};
+        List<String> before = new ArrayList<>();
+        for (String path : paths) {
+            before.add(get(path).body());
+        }
+
+        WebFlowTest restarted = new WebFlowTest();
+        assertEquals("/", restarted.get("/design").uri().getPath(), "새 세션에는 글이 없어야 합니다.");
+        HttpResponse<String> resumed = restarted.post("/", saved);
+        assertEquals(204, resumed.statusCode());
+        for (int i = 0; i < paths.length; i++) {
+            assertEquals(withoutBackup(before.get(i)), withoutBackup(restarted.get(paths[i]).body()), paths[i]);
+        }
+
+        restarted.post("/memo", "name", "새 가게", "area", "성수동");
+        restarted.post("/", saved);
+        assertTrue(restarted.get("/memo").body().contains("새 가게"), "서버에 글이 있으면 맡겨 둔 글로 덮지 않습니다.");
+    }
+
+    @Test
+    void 맡겨_둔_글이_이상하면_받지_않는다() throws Exception {
+        assertEquals(204, post("/", "action", "resume").statusCode());
+        assertEquals(204, post("/", "action", "resume", "category", "WRONG", "post", "글").statusCode());
+        assertFalse(get("/").body().contains("쓰던 글이 있습니다"));
+
+        post("/", "action", "resume", "category", "RESTAURANT", "mood", "WRONG", "value.name", "가".repeat(5_000), "value.area", "연남동",
+                "value.hack", "모르는 항목", "keyword", "나".repeat(500), "post", "\"><script>alert(1)</script>", "placedInfo", "글에 없는 안내");
+        String body = get("/memo").body() + get("/prompt").body() + get("/check").body();
+        assertTrue(body.contains("가".repeat(3_000)) && !body.contains("가".repeat(3_001)));
+        assertFalse(body.contains("모르는 항목") || body.contains("나나") || body.contains("글에 없는 안내") || body.contains("<script>alert"));
+    }
+
+    /** 화면에 숨겨 둔 보관 내용을 이름과 값을 번갈아 돌려줍니다. */
+    private static String[] backup(String html) {
+        return Stream.concat(Stream.of("action", "resume"), BACKUP.matcher(html).results()
+                .flatMap(item -> Stream.of(item.group(1), item.group(2).replace("&lt;", "<").replace("&gt;", ">")
+                        .replace("&#034;", "\"").replace("&#039;", "'").replace("&amp;", "&")))).toArray(String[]::new);
+    }
+
+    private static String withoutBackup(String html) {
+        return BACKUP.matcher(html).replaceAll("");
     }
 
     @Test

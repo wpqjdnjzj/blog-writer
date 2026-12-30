@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 작성 중인 글입니다. 로그인 없이 쓰므로 DB가 아니라 세션에 둡니다. */
+/** 작성 중인 글입니다. 로그인 없이 쓰므로 DB가 아니라 세션에 두고, 브라우저에도 맡겨 둡니다. */
 public class Draft implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -89,6 +89,16 @@ public class Draft implements Serializable {
         return post;
     }
 
+    String getPlacedInfo() {
+        return placedInfo;
+    }
+
+    /** 브라우저에 맡겨 둔 글을 그대로 되살립니다. */
+    void restorePost(String post, String placedInfo) {
+        this.post = post;
+        this.placedInfo = post.contains(placedInfo) ? placedInfo : "";
+    }
+
     /** 받은 글을 저장하면서 위치·주차 안내를 넣습니다. */
     public void setPost(String post) {
         this.post = post;
@@ -113,6 +123,11 @@ public class Draft implements Serializable {
                 ? info.placeIn(post)
                 : post.replace(placedInfo, info.text()).replaceAll("\\n{3,}", "\n\n").strip();
         placedInfo = info.text();
+    }
+
+    /** 브라우저에 맡길 내용입니다. 아직 아무것도 고르지 않았으면 비어 있습니다. */
+    public List<DraftBackup.Item> getBackup() {
+        return DraftBackup.write(this);
     }
 
     /** 사용자가 "맞는 내용"이라고 확인한 항목의 id입니다. */

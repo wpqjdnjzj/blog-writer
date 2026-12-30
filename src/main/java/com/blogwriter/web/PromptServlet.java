@@ -21,9 +21,9 @@ import java.util.List;
 public class PromptServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
-    private static final int MAX_KEYWORDS = 8;
-    private static final int MAX_CUSTOM = 10;
-    private static final int MAX_WORD = 30;
+    static final int MAX_KEYWORDS = 8;
+    static final int MAX_CUSTOM = 10;
+    static final int MAX_WORD = 30;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
