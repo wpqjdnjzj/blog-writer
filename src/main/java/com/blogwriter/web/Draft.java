@@ -36,6 +36,11 @@ public class Draft implements Serializable {
         return category != null && toMemo().missingRequired().isEmpty();
     }
 
+    /** 받은 글이 있어야 마무리를 쓸 수 있습니다. */
+    public boolean hasPost() {
+        return isReady() && !post.isEmpty();
+    }
+
     public Category getCategory() {
         return category;
     }

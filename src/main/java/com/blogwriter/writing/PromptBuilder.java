@@ -64,6 +64,44 @@ public class PromptBuilder {
         return prompt + "\n[내 메모]\n" + memo.toLines();
     }
 
+    /** 확인을 마친 본문을 토대로 꿀팁, FAQ, 3줄 결론을 쓰는 지시문입니다. */
+    public String ending(String body, Mood mood, List<String> keywords) {
+        String prompt = """
+                아래 [본문]은 내가 사실을 확인한 네이버 블로그 글이야. 본문 뒤에 이어 붙일 마무리를 써 줘.
+
+                [가장 중요한 규칙: 본문에 있는 사실만 쓰기]
+                - 본문에 없는 이름, 가격, 시간, 숫자, 서비스, 경험을 새로 만들지 마.
+                - 주차와 예약이 되는지 안 되는지는 본문과 똑같이 써.
+                - 본문은 다시 쓰지 말고 아래 세 부분만 써. 제목은 그대로 옮겨.
+
+                ■ %s
+                방문할 사람에게 도움이 되는 내용 3~4가지. 가는 방법, 예약, 맛있게 먹는 방법, 주차처럼 본문에 있는 것만 골라.
+
+                ■ %s
+                본문만 보고 답할 수 있는 질문 2~3개. 질문은 "Q. ", 답은 "A. "로 시작해.
+
+                ■ %s
+                "1. ", "2. ", "3. "으로 시작하는 문장 세 개. 가장 좋았던 점, 방문하기 좋은 이유, 추천하는 말 순서로 써.
+
+                [분위기: %s]
+                %s
+
+                [형식]
+                %s
+                - #, *, - 같은 마크다운 기호는 쓰지 마. 완성된 글만 출력하고 설명은 붙이지 마.
+                """.formatted(Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getGuide(), LINE_RULE);
+        List<String> unused = keywords.stream().filter(word -> !body.contains(word)).toList();
+        if (!unused.isEmpty()) {
+            prompt += """
+
+                    [자연스럽게 넣을 단어]
+                    %s
+                    - 아직 본문에 없는 단어야. 3줄 결론에 어울리는 것만 한 번씩 넣고, 문장이 어색해지면 빼.
+                    """.formatted(String.join(", ", unused));
+        }
+        return prompt + "\n[본문]\n" + body;
+    }
+
     /** 규칙으로 찾기 어려운 느낌이나 경험을 AI가 메모와 비교하게 하는 지시문입니다. */
     public String recheck(Memo memo, String post) {
         return """

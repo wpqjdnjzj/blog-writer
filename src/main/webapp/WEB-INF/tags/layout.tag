@@ -24,10 +24,17 @@
                         <c:when test="${draft.ready}">
                             <li><a href="${root}/prompt" ${step == 2 ? 'aria-current="step"' : ''}><span>2</span>지시문</a></li>
                             <li><a href="${root}/check" ${step == 3 ? 'aria-current="step"' : ''}><span>3</span>사실 확인</a></li>
+                            <c:choose>
+                                <c:when test="${not empty draft.post}">
+                                    <li><a href="${root}/ending" ${step == 4 ? 'aria-current="step"' : ''}><span>4</span>마무리</a></li>
+                                </c:when>
+                                <c:otherwise><li class="locked"><span>4</span>마무리</li></c:otherwise>
+                            </c:choose>
                         </c:when>
                         <c:otherwise>
                             <li class="locked"><span>2</span>지시문</li>
                             <li class="locked"><span>3</span>사실 확인</li>
+                            <li class="locked"><span>4</span>마무리</li>
                         </c:otherwise>
                     </c:choose>
                 </ol>

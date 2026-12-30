@@ -76,6 +76,8 @@ h3 { margin: 24px 0 6px; font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .actions .help { margin: 0; }
 .help.after { margin: 12px 0 0; }
+.actions.after { margin-top: 12px; }
+.lead + .notice { margin-bottom: 20px; }
 
 fieldset { min-width: 0; margin: 0 0 20px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 16px; font-weight: 700; }
@@ -145,5 +147,5 @@ dd { margin: 0; text-align: right; }
 @media (max-width: 480px) {
     .fields { grid-template-columns: 1fr; }
     .field.half { grid-column: 1 / -1; }
-    .steps { gap: 14px; }
+    .steps { gap: 12px; font-size: 13px; }
 }

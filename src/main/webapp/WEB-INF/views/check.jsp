@@ -81,7 +81,10 @@
                 <h2 id="preview-title">표시된 글 <small>공백 제외 ${result.length}자</small></h2>
                 <div class="actions">
                     <button class="button" type="button" data-copy="title" data-needs-check ${empty parsed.title ? 'disabled' : ''}>제목 복사</button>
-                    <button class="button primary" type="button" data-copy="body" data-needs-check>본문 복사</button>
+                    <button class="button ${hasEnding ? 'primary' : ''}" type="button" data-copy="body" data-needs-check>본문 복사</button>
+                    <form method="get" action="${root}/ending">
+                        <button class="button ${hasEnding ? '' : 'primary'}" data-needs-check>${hasEnding ? '마무리 다시 쓰기' : '다음: 마무리 쓰기'}</button>
+                    </form>
                 </div>
             </div>
             <div class="paper"><c:forEach items="${result.segments}" var="segment"><c:choose><c:when test="${segment.marked}"><mark><c:out value="${segment.text}"/></mark></c:when><c:otherwise><c:out value="${segment.text}"/></c:otherwise></c:choose></c:forEach></div>

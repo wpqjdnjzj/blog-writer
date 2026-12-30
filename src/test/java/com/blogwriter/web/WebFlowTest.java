@@ -88,6 +88,25 @@ class WebFlowTest {
     }
 
     @Test
+    void 본문을_확인한_다음_마무리를_붙인다() throws Exception {
+        assertEquals("/", get("/ending").uri().getPath());
+        post("/", "action", "sample");
+        String ending = get("/ending").body();
+        assertTrue(ending.contains("<strong>4가지</strong>") && ending.contains("[본문]") && ending.contains("온기국수 위치 및 이용정보"), ending);
+
+        HttpResponse<String> checked = post("/ending", "ending",
+                "■ 3줄 결론\r\n1. 면이 쫄깃해요.\r\n2. 만 원이에요.\r\n3. 또 가고 싶어요.</textarea><script>alert()</script>");
+        assertEquals("/check", checked.uri().getPath());
+        assertTrue(checked.body().contains("5가지") && checked.body().contains("<mark>만 원</mark>"), checked.body());
+        assertFalse(checked.body().contains("<script>alert"));
+
+        String again = post("/ending", "ending", "■ 3줄 결론\n1. 조용해요.").body();
+        assertTrue(again.contains("4가지") && !again.contains("만 원이에요") && again.contains("마무리 다시 쓰기"), again);
+        assertTrue(get("/ending").body().contains("새 마무리로 바꾸고 확인하기"));
+        assertEquals("/ending", post("/ending", "ending", " ").uri().getPath());
+    }
+
+    @Test
     void 필수_칸이_비면_적은_내용을_남기고_다시_묻는다() throws Exception {
         get("/memo?category=RESTAURANT");
         HttpResponse<String> response = post("/memo", "name", "온기국수");
@@ -98,7 +117,7 @@ class WebFlowTest {
 
     @Test
     void 카테고리를_고르지_않으면_첫_화면으로_간다() throws Exception {
-        for (String path : new String[] {"/memo", "/prompt", "/check", "/memo?category=WRONG"}) {
+        for (String path : new String[] {"/memo", "/prompt", "/check", "/ending", "/memo?category=WRONG"}) {
             assertEquals("/", get(path).uri().getPath(), path);
         }
         assertEquals("/", post("/memo", "name", "온기국수").uri().getPath());

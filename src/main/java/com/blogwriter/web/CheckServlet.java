@@ -4,6 +4,7 @@ import com.blogwriter.check.CheckResult;
 import com.blogwriter.check.FactChecker;
 import com.blogwriter.check.Finding;
 import com.blogwriter.form.Memo;
+import com.blogwriter.writing.Ending;
 import com.blogwriter.writing.Post;
 import com.blogwriter.writing.PromptBuilder;
 import jakarta.servlet.ServletException;
@@ -38,6 +39,7 @@ public class CheckServlet extends HttpServlet {
 
             request.setAttribute("result", result.without(draft.getConfirmed()));
             request.setAttribute("parsed", Post.parse(draft.getPost()));
+            request.setAttribute("hasEnding", Ending.isIn(draft.getPost()));
             request.setAttribute("recheck", new PromptBuilder().recheck(memo, draft.getPost()));
         }
         request.setAttribute("maxPost", MAX_POST);
