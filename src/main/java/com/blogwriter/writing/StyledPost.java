@@ -9,7 +9,7 @@ public record StyledPost(List<Line> lines) {
 
     public enum Kind { HEADING, BOLD, TEXT, BLANK }
 
-    /** color는 중제목에 칠하는 배경색입니다. 다른 줄에서는 비어 있습니다. */
+    /** color는 꿀팁, FAQ, 3줄 결론의 제목에 칠하는 배경색입니다. 다른 줄에서는 비어 있습니다. */
     public record Line(Kind kind, String text, String color) {
 
         private static final Line BLANK = new Line(Kind.BLANK, "", "");
@@ -17,10 +17,9 @@ public record StyledPost(List<Line> lines) {
 
     private enum Section { BODY, INFO, TIPS, FAQ, SUMMARY }
 
-    static final String PINK = "#ffc8c8";
-    static final String YELLOW = "#fff593";
-    static final String SKY = "#9bdfff";
-    private static final List<String> COLORS = List.of(PINK, YELLOW, SKY);
+    private static final String PINK = "#ffc8c8";
+    private static final String YELLOW = "#fff593";
+    private static final String SKY = "#9bdfff";
 
     private static final Pattern QUESTION = Pattern.compile("^Q\\s*\\d*\\s*[.:)].*");
     private static final Pattern ANSWER = Pattern.compile("^A\\s*\\d*\\s*[.:)].*");
@@ -28,15 +27,11 @@ public record StyledPost(List<Line> lines) {
 
     /** Post로 제목을 떼어 낸 본문을 받습니다. */
     public static StyledPost of(String body) {
-        List<String> rows = body.lines().map(String::strip).toList();
-        // 마무리의 분홍, 노랑, 하늘로 이어지도록 본문 중제목의 색을 뒤에서부터 맞춥니다.
-        int color = -(int) rows.stream().filter(row -> isHeading(row) && !Ending.isHeading(row)).count();
-
         List<Line> lines = new ArrayList<>();
         Section section = Section.BODY;
         boolean question = false;
         boolean afterBlank = false;
-        for (String row : rows) {
+        for (String row : body.lines().map(String::strip).toList()) {
             if (row.isEmpty()) {
                 question = false;
                 afterBlank = true;
@@ -53,7 +48,7 @@ public record StyledPost(List<Line> lines) {
                     case TIPS -> PINK;
                     case FAQ -> YELLOW;
                     case SUMMARY -> SKY;
-                    case BODY, INFO -> COLORS.get(Math.floorMod(color++, COLORS.size()));
+                    case BODY, INFO -> "";
                 }));
             } else if (section == Section.SUMMARY) {
                 // 결론은 번호마다 한 줄로 보여 줍니다.
