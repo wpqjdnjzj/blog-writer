@@ -97,6 +97,23 @@ class PriceCheckerTest {
     }
 
     @Test
+    void 이름_뒤에_설명을_붙인_메모도_읽는다() {
+        Map<String, String> memo = Map.of("main", "막국수 세트", "price", "29000", "side", "메밀전 8,000원",
+                "priceList", "왕만두 바삭하고 쫄깃한 군만두입니다. 6,000원, 감자 옹심이 국물이 진해요 9,000원");
+        String menu = "■ 주문한 메뉴\n막국수 세트 29,000원\n메밀전 8,000원\n\n다른 메뉴도 적어 볼게요.\n%s 6,000원\n(바삭해요)\n%s 9,000원";
+        assertEquals("", found(menu.formatted("왕만두", "감자 옹심이"), memo));
+        assertEquals(2, check(menu.formatted("감자 옹심이", "왕만두"), memo).size());
+    }
+
+    @Test
+    void 메모에_없는_이름으로_적은_목록은_앞의_메뉴와_짝짓지_않는다() {
+        String menu = "■ 주문한 메뉴\n들기름 막국수 11,000원\n\n%s";
+        assertEquals("", found(menu.formatted("찐만두 6,000원\n· 찐만두(6,000원)"), MEMO));
+        assertEquals("들기름 막국수=6,000원", found(menu.formatted("가격 6,000원"), MEMO));
+        assertEquals("들기름 막국수=6,000원", found("막국수를 먹었어요. 진했어요. 6,000원", MEMO));
+    }
+
+    @Test
     void 같은_오류는_하나로_묶고_원래_메뉴를_알려_준다() {
         List<Finding> findings = check("막국수는 8,000원이에요. 다시 말해 막국수는 8천원!", MEMO);
         assertEquals(1, findings.size());

@@ -35,6 +35,12 @@ class PriceChecker {
     /** "8,000원짜리 메밀전"처럼 가격이 이름을 꾸미는 경우입니다. */
     private static final Pattern PRICE_TO_MENU = Pattern.compile("(?:짜리|인|의|하는|에 파는)\\s*");
 
+    /** "궈바로우 16,000원"처럼 한 줄에 이름과 가격만 적은 목록입니다. "가격 16,000원"은 이름이 아니므로 제외합니다. */
+    private static final Pattern LIST_NAME = Pattern.compile("(?!.*(?:가격|금액|총|합계))[·\\-\\s]*[가-힣A-Za-z][^\\n.!?,]*[\\s:(]*");
+    private static final Pattern LIST_END = Pattern.compile("[)\\s,]*");
+    /** "궈바로우 바삭한 중국식 탕수육입니다"처럼 이름 뒤에 설명을 붙인 경우입니다. */
+    private static final Pattern DESCRIBED = Pattern.compile("\\S+\\s.*(?:니다|[아어여해예에]요)");
+
     private final String post;
     private final MenuPrices menuPrices;
     private final String storeName;
@@ -102,6 +108,9 @@ class PriceChecker {
             return List.of(sentence.get(firstPrice - 1));
         }
         List<Token> candidates = new ArrayList<>(sentence.subList(at, firstPrice));
+        if (candidates.isEmpty() && isListedAlone(price)) {
+            return List.of();
+        }
         if (candidates.isEmpty()) {
             // "김치찌개를 먹었어요. 가격은 9,000원이에요."처럼 이름이 앞 문장에 있으면 같은 소제목 안에서 찾습니다.
             int section = sectionStart(price.start());
@@ -113,6 +122,14 @@ class PriceChecker {
             candidates.addAll(sentence.subList(next, sentence.size()));
         }
         return candidates;
+    }
+
+    /** 메모에 없는 이름으로 적은 목록 한 줄이면 앞 문장의 메뉴와 상관없는 가격입니다. */
+    private boolean isListedAlone(Token price) {
+        int lineStart = post.lastIndexOf('\n', price.start()) + 1;
+        int lineEnd = post.indexOf('\n', price.end());
+        return LIST_NAME.matcher(post.substring(lineStart, price.start())).matches()
+                && LIST_END.matcher(post.substring(price.end(), lineEnd < 0 ? post.length() : lineEnd)).matches();
     }
 
     private void check(Token price, List<Token> candidates) {
@@ -170,6 +187,13 @@ class PriceChecker {
         shorts.forEach((word, names) -> {
             if (word.length() >= 2 && names.size() == 1) {
                 words.put(word, names.get(0));
+            }
+        });
+        menuPrices.names().stream().filter(name -> DESCRIBED.matcher(name).matches()).forEach(name -> {
+            for (int at = name.indexOf(' '); at >= 0; at = name.indexOf(' ', at + 1)) {
+                if (at >= 2) {
+                    words.putIfAbsent(squeeze(name.substring(0, at)), name);
+                }
             }
         });
         // 가게 이름에 든 메뉴 이름은 메뉴로 보지 않습니다.

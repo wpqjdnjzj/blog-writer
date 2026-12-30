@@ -137,6 +137,13 @@ class FactCheckerTest {
     }
 
     @Test
+    void 메모에_원을_빼고_적은_가격은_빠진_정보로_알리지_않는다() {
+        Map<String, String> memo = Map.of("price", "29000");
+        assertEquals(List.of(), check("세트는 29,000원이에요.", memo).missing());
+        assertEquals(1, check("세트는 28,000원이에요.", memo).missing().size());
+    }
+
+    @Test
     void 아주_큰_숫자나_빈_글에도_멈추지_않는다() {
         assertEquals(1, check("9".repeat(400) + "원", Map.of()).findings().size());
         assertEquals(0, check("", Map.of()).findings().size());

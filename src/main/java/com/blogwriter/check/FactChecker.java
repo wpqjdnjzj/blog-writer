@@ -79,7 +79,7 @@ public class FactChecker {
                 entry.getValue().stream().map(m -> new Span(m.start(), m.end())).toList())).toList();
     }
 
-    /** 메모에 단위 없이 "3500"이라고만 적었어도 같은 수로 봅니다. */
+    /** 한쪽에 단위 없이 "3500"이라고만 적었어도 같은 수로 봅니다. */
     private boolean isKnown(String key, Set<String> known) {
         if (known.contains(key)) {
             return true;
@@ -125,7 +125,7 @@ public class FactChecker {
                 case "main" -> Arrays.stream(value.split(",(?!\\d{3})|[/·]"))
                         .anyMatch(part -> !flatPost.contains(flatten(part)));
                 case "price", "hours", "phone" -> numberReader.read(value).stream()
-                        .anyMatch(mention -> mention.keys().stream().noneMatch(postKeys::contains));
+                        .anyMatch(mention -> mention.keys().stream().noneMatch(key -> isKnown(key, postKeys)));
                 default -> false;
             };
             if (lost) {
