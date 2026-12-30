@@ -37,7 +37,7 @@ public class PromptBuilder {
                 emptyFieldRule(memo),
                 mood.getLabel(),
                 mood.getGuide(),
-                nickname.isBlank() ? "닉네임 없이 시작해." : "글 첫머리에 닉네임 \"" + nickname + "\"을 분위기에 맞게 넣어.",
+                nickname.isBlank() ? "닉네임 없이 시작해." : "글 첫머리에 닉네임(\"" + nickname + "\")을 분위기에 맞게 넣어.",
                 String.join(" → ", memo.category().getOutline()),
                 targetLength(memo));
         if (!keywords.isEmpty()) {
