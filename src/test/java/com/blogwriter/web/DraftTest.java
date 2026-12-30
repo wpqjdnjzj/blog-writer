@@ -31,6 +31,18 @@ class DraftTest {
     }
 
     @Test
+    void 안내까지_넣은_완성본을_다시_붙여넣으면_또_넣지_않는다() {
+        draft.setPost(AI_POST);
+        String finished = draft.getPost();
+        draft.setPost("");
+        draft.setPost(finished);
+        assertEquals(finished, draft.getPost());
+        draft.getValues().put("phone", "02-111-1111");
+        draft.updateInfo();
+        assertEquals(finished.replace("02-000-0000", "02-111-1111"), draft.getPost());
+    }
+
+    @Test
     void 메모를_고치면_글에_넣은_안내도_바뀐다() {
         draft.setPost(AI_POST);
         draft.getValues().put("phone", "02-111-1111");

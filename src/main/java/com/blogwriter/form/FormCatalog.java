@@ -23,7 +23,8 @@ public final class FormCatalog {
             new FormSection(INFO, "적은 그대로 글의 도입부 다음에 들어갑니다. 비운 항목은 빠집니다.", List.of(
                     full("address", "주소", "예: 서울 마포구 ○○로 10, 1층"),
                     longer("directions", "찾아오시는 길", "예: 홍대입구역 3번 출구에서 걸어서 8분"),
-                    longer("hours", "영업시간", "예: 11:00~20:30, 월요일 휴무"),
+                    longer("hours", "영업시간",
+                            "예: 11:00~20:30, 월요일 휴무\n네이버에서 복사한 요일별 시간을 붙여넣으면 짧게 정리합니다."),
                     half("phone", "전화번호", "예: 02-000-0000"),
                     half("freeParking", "무료주차", "예: 불가"),
                     longer("parking", "주차 안내", "예: 매장 주차장이 없어 근처 공영주차장을 이용해야 해요"),

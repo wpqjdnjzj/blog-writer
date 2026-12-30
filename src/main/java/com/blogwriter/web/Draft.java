@@ -104,6 +104,11 @@ public class Draft implements Serializable {
         if (post.isEmpty() || (!placedInfo.isEmpty() && placedInfo.equals(info.text()))) {
             return;
         }
+        if (placedInfo.isEmpty() && !info.isEmpty() && post.contains(info.text())) {
+            // 전에 안내까지 넣어 완성한 글을 다시 붙여넣은 경우입니다.
+            placedInfo = info.text();
+            return;
+        }
         post = placedInfo.isEmpty()
                 ? info.placeIn(post)
                 : post.replace(placedInfo, info.text()).replaceAll("\\n{3,}", "\n\n").strip();

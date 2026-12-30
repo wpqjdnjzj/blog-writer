@@ -79,7 +79,7 @@ class WebFlowTest {
         String form = get("/memo?category=CAFE").body();
         assertTrue(form.indexOf("위치 및 주차정보") < form.indexOf("음료나 디저트 이름") && form.contains("찾아오시는 길"));
         String prompt = post("/memo", "name", "느린오후", "area", "연남동", "main", "밤 라떼",
-                "hours", "매일 17:00 - 다음 날 02:00\r\n01:00 라스트오더", "freeParking", "불가").body();
+                "hours", "영업시간\r\n매일\r\n17:00 - 다음 날 02:00\r\n01:00 라스트오더", "freeParking", "불가").body();
         assertTrue(prompt.contains("자동으로 들어갑니다"), prompt);
         String checked = post("/check", "post", "안녕하세요!\r\n\r\n[위치 정보]\r\n\r\n■ 밤 라떼\r\n고소해요.").body();
         assertTrue(checked.contains("안녕하세요!\n\n느린오후 위치 및 주차정보\n\n⏰영업시간\n매일 17:00 - 다음 날 02:00\n"

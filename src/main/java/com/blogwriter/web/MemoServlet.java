@@ -3,6 +3,7 @@ package com.blogwriter.web;
 import com.blogwriter.form.Category;
 import com.blogwriter.form.FormCatalog;
 import com.blogwriter.form.FormField;
+import com.blogwriter.form.OpeningHours;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -42,7 +43,8 @@ public class MemoServlet extends HttpServlet {
         }
         draft.setNickname(Requests.text(request, "nickname", MAX_NICKNAME));
         for (FormField field : FormCatalog.fieldsOf(draft.getCategory())) {
-            draft.getValues().put(field.id(), Requests.text(request, field.id(), MAX_VALUE));
+            String value = Requests.text(request, field.id(), MAX_VALUE);
+            draft.getValues().put(field.id(), field.id().equals("hours") ? OpeningHours.tidy(value) : value);
         }
         if (draft.isReady()) {
             Requests.redirect(request, response, "/prompt");
