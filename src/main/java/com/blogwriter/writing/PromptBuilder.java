@@ -14,7 +14,7 @@ public class PromptBuilder {
 
     private static final String MAIN_RULE = "[가장 중요한 규칙: ";
     private static final String RECHECK = "아래 [메모]와 [글]을 비교해서,";
-    private static final String INFO_RULE = "- " + InfoBlock.MARK + " 순서에는 다른 말 없이 " + InfoBlock.MARK + "라고만 한 줄 써."
+    private static final String INFO_RULE = "- " + InfoBlock.MARK + " 순서에는 다른 말이나 이모지 없이 " + InfoBlock.MARK + "라고만 한 줄 써."
             + " 주소, 영업시간, 전화번호, 주차 안내를 내가 그 자리에 직접 넣을 거니까 본문에 목록으로 다시 쓰지 마.\n";
     private static final String LINE_RULE = "- 휴대폰에서 읽기 편하게 한 줄을 15~30자쯤에서 자연스럽게 끊어 줄을 바꾸고, 2~5줄마다 한 줄을 비워.";
 

@@ -10,10 +10,11 @@ import java.util.stream.Stream;
 /** 도입부 다음에 넣는 위치·주차 안내입니다. AI가 옮겨 적다 틀리지 않도록 메모에 적은 그대로 프로그램이 넣습니다. */
 public record InfoBlock(String text) {
 
-    /** AI가 안내를 넣을 자리에 남기는 표시입니다. */
+    /** AI가 안내를 넣을 자리에 남기는 표시입니다. "📍 ■ **[위치 정보]** 📍"처럼 꾸며도 줄 전체를 표시로 봅니다. */
     public static final String MARK = "[위치 정보]";
 
-    private static final Pattern MARK_PATTERN = Pattern.compile("(?:■|#{1,6}|\\d{1,2}[.)])?[ \\t]*\\**\\[\\s*위치\\s*정보\\s*]\\**");
+    private static final Pattern MARK_PATTERN = Pattern.compile(
+            "(?m)(?:^(?:\\d{1,2}[.)])?[^\\n\\p{L}\\p{N}\\[]*)?\\[\\s*위치\\s*정보\\s*][^\\n\\p{L}\\p{N}]*");
     private static final Pattern TITLE = Pattern.compile("^(?:■|#{1,6})?\\s*\\[?\\s*제목\\s*[::][^\\n]*");
     private static final Pattern HEADING = Pattern.compile("(?m)^[ \\t]*(?:■|#{1,6}[ \\t])");
     private static final Map<String, String> ICONS = Map.of(

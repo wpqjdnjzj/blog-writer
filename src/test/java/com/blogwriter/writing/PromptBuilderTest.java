@@ -29,7 +29,9 @@ class PromptBuilderTest {
     void 위치_정보를_적었을_때만_자리를_남기라고_한다() {
         Memo info = Memo.of(Category.RESTAURANT, Map.of("name", "온기국수", "area", "연남동", "phone", "02-000-0000"));
         assertTrue(builder.writing(info, Mood.PLAIN, "", List.of()).contains("\n2. [위치 정보]\n3. 예약·방문 정보와 기대한 점\n"));
-        assertFalse(builder.writing(memo, Mood.PLAIN, "", List.of()).contains("[위치 정보]"));
+        for (Mood mood : Mood.values()) {
+            assertFalse(builder.writing(memo, mood, "", List.of()).contains("[위치 정보]"));
+        }
     }
 
     @Test
