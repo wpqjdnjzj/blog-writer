@@ -106,6 +106,15 @@ class WebFlowTest {
     }
 
     @Test
+    void 메뉴끼리_바뀐_가격을_알리고_메뉴_이름은_글자로_보인다() throws Exception {
+        get("/memo?category=RESTAURANT");
+        post("/memo", "name", "온기국수", "area", "연남동", "main", "막국수<b>맛", "price", "11,000원", "side", "메밀전 8,000원");
+        String body = post("/check", "post", "막국수<b>맛은 8,000원, 메밀전은 11,000원이에요.").body();
+        assertTrue(body.contains("2가지") && body.contains("메모에서는 &#039;메밀전&#039;의 가격입니다."), body);
+        assertTrue(body.contains("&#039;막국수&lt;b&gt;맛&#039;의 가격입니다.") && !body.contains("막국수<b>"), body);
+    }
+
+    @Test
     void 예시는_일부러_넣은_오류_네_가지를_찾는다() throws Exception {
         String body = post("/", "action", "sample").body();
         assertTrue(body.contains("4가지"), body);

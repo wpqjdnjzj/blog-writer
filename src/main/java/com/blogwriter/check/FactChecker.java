@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 글에 있는 숫자와 주제가 메모에도 있는지 규칙으로 비교합니다.
+ * 글에 있는 숫자와 주제가 메모에도 있는지, 메뉴와 가격의 짝이 맞는지 규칙으로 비교합니다.
  * 지어낸 메뉴 이름이나 느낌은 규칙으로 찾기 어려우므로 PromptBuilder.recheck로 보완합니다.
  */
 public class FactChecker {
@@ -55,6 +55,7 @@ public class FactChecker {
         List<Mention> mentions = numberReader.read(post);
         List<Finding> findings = new ArrayList<>();
         findings.addAll(findNumbers(mentions, allowed));
+        findings.addAll(new PriceChecker(post, mentions, memo, numberReader).findings());
         findings.addAll(findTopics(post, allowed));
         findings.sort(Comparator.comparingInt(finding -> finding.spans().get(0).start()));
         List<KeywordUsage> usages = keywords.stream().map(word -> new KeywordUsage(word, count(post, word))).toList();

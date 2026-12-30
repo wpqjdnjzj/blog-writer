@@ -33,7 +33,7 @@
                                     <li>
                                         <div>
                                             <strong><c:forEach items="${finding.words}" var="word" varStatus="s"><c:if test="${not s.first}">, </c:if><mark><c:out value="${word}"/></mark></c:forEach></strong>
-                                            <p><c:if test="${finding.id.startsWith('topic:')}">${finding.label} · </c:if>${finding.reason}</p>
+                                            <p><c:if test="${finding.id.startsWith('topic:')}"><c:out value="${finding.label}"/> · </c:if><c:out value="${finding.reason}"/></p>
                                         </div>
                                         <div class="actions">
                                             <button class="button small" type="button" data-find="<c:out value="${finding.words[0]}"/>"
