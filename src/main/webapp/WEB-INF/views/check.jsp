@@ -8,8 +8,13 @@
     <div class="columns">
         <form id="check-form" method="post" action="${root}/check">
             <label class="block-label" for="post">AI가 써 준 글</label>
-            <textarea id="post" name="post" rows="22" maxlength="${maxPost}"
+            <textarea id="post" name="post" rows="22" maxlength="${maxPost}" aria-describedby="emphasis-help"
                       placeholder="지시문이 아니라 AI가 써 준 글을 붙여넣으세요. 여기서 바로 고칠 수도 있습니다."><c:out value="${draft.post}"/></textarea>
+            <div class="actions emphasis">
+                <button class="button small" type="button" data-emphasis="1"><b><u>강조</u></b></button>
+                <button class="button small strongest" type="button" data-emphasis="2"><b><u>아주 강조</u></b></button>
+                <span class="help" id="emphasis-help" role="status">글에서 말을 선택하고 누르면 { }로 표시합니다. 다시 누르면 풀립니다. 금액은 강조하지 않습니다.</span>
+            </div>
             <div class="actions">
                 <button class="button primary">${empty result ? '확인하기' : '다시 확인'}</button>
                 <span class="help" id="edited" role="status" hidden>고친 내용이 있습니다. 다시 확인을 눌러 주세요.</span>

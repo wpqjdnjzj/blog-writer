@@ -127,6 +127,22 @@ class WebFlowTest {
     }
 
     @Test
+    void 강조한_말은_서식으로_바꾸고_사실_확인에서는_표시를_뺀다() throws Exception {
+        get("/memo?category=RESTAURANT");
+        String prompt = post("/memo", "name", "온기국수", "area", "연남동", "main", "막국수", "price", "11,000원").body();
+        assertTrue(prompt.contains("{이렇게}") && prompt.contains("{{이렇게}}"), prompt);
+
+        String checked = post("/check", "post", "제목: {온기국수}\n\n{막국수}는 {{12,000원}}이고 {{정말 <b>쫄깃}}해요.").body();
+        assertTrue(checked.contains("막국수는 <mark>12,000원</mark>이고 정말 &lt;b&gt;쫄깃해요."), checked);
+        assertTrue(checked.contains("{{12,000원}}이고 {{정말"), "붙여넣은 글에는 표시가 남아 있어야 합니다.");
+        assertTrue(checked.contains("<pre id=\"title\" hidden>온기국수</pre>"), checked);
+
+        String design = get("/design").body();
+        assertTrue(design.contains("<b><u>막국수</u></b>는 12,000원이고 <span style=\"color: #ff0000\"><b><u>정말 &lt;b&gt;쫄깃</u></b></span>해요.</p>"), design);
+        assertFalse(design.contains("{") || get("/ending").body().contains("{{정말"));
+    }
+
+    @Test
     void AI의_답_대신_지시문을_붙여넣으면_저장하지_않고_알려_준다() throws Exception {
         String notice = "AI에게 줄 지시문이 들어 있어 저장하지 않았습니다";
         get("/memo?category=RESTAURANT");

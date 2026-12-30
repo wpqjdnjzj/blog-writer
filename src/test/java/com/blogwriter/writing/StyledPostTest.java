@@ -59,6 +59,12 @@ class StyledPostTest {
     }
 
     @Test
+    void 강조_표시가_있어도_중제목과_질문과_번호를_알아본다() {
+        assertEquals("[] 막국수\n{{정말}}\n{{쫄깃해요}}\n\n\n[#fff593] " + Ending.FAQ + "\n*{Q. 멀어요?}*\nA. {3분} 거리예요.\n\n\n[#9bdfff] 3줄 결론\n{1. 면이} 쫄깃해요.\n2. 좋아요.",
+                styled("■ {막국수}\n{{정말\n쫄깃해요}}\n■ {{" + Ending.FAQ + "}}\n{Q. 멀어요?}\nA. {3분} 거리예요.\n■ {3줄 결론}\n{1. 면이}\n쫄깃해요.\n2. 좋아요."));
+    }
+
+    @Test
     void 빈_글이면_줄도_없다() {
         assertTrue(StyledPost.of("").lines().isEmpty());
     }

@@ -27,7 +27,7 @@ public class DesignServlet extends HttpServlet {
         draft.updateInfo();
         Post post = Post.parse(draft.getPost());
         request.setAttribute("openFindings", new FactChecker()
-                .check(draft.getPost(), draft.toMemo(), draft.getKeywords())
+                .check(draft.getPlainPost(), draft.toMemo(), draft.getKeywords())
                 .without(draft.getConfirmed()).findings().size());
         request.setAttribute("hasEnding", Ending.isIn(draft.getPost()));
         request.setAttribute("parsed", post);
