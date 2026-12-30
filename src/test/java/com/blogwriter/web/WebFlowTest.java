@@ -117,12 +117,12 @@ class WebFlowTest {
         String plain = get("/design").body();
         assertTrue(plain.contains("<strong>1가지</strong>") && plain.contains("마무리 쓰기로"), plain);
 
-        post("/ending", "ending", "■ 자주 물어볼 것 같은 질문 (FAQ) 🔎\nQ. 맛있나요?\nA. 네!");
+        post("/ending", "ending", "■ 자주 물어볼 것 같은 질문 (FAQ) 🔎\nQ. 맛있나요? 😋\nA. 네!");
         String design = get("/design").body();
         assertTrue(design.contains("background-color: #fff593\"><b><u>자주 물어볼 것 같은 질문 (FAQ) 🔎</u></b>"), design);
         assertTrue(design.contains("<b>Q. 맛있나요?</b></p>") && design.contains("text-align: center\">A. 네!</p>"), design);
         assertTrue(design.contains("온기국수 위치 및 이용정보</u>") && design.contains("<b>📞전화번호</b>"), design);
-        assertTrue(design.contains("<u>&lt;b&gt;막국수</u>") && !design.contains("마무리 쓰기로"), design);
+        assertTrue(design.contains("<span style=\"font-size: 19px\"><b><u>&lt;b&gt;막국수</u>") && !design.contains("마무리 쓰기로"), design);
         assertTrue(get("/check").body().contains("다음: 디자인 입히기"));
     }
 

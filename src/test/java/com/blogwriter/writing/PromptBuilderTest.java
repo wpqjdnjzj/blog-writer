@@ -46,7 +46,7 @@ class PromptBuilderTest {
     @Test
     void 분위기와_닉네임과_단어를_넣는다() {
         String prompt = builder.writing(memo, Mood.CALM, "하루", List.of("연남동 맛집", "연남동 국수"));
-        assertTrue(prompt.contains(Mood.CALM.getGuide()) && prompt.contains("\"하루\"") && prompt.contains("연남동 맛집, 연남동 국수"));
+        assertTrue(prompt.contains(Mood.CALM.getTone() + " " + Mood.CALM.getEmoji()) && prompt.contains("\"하루\"") && prompt.contains("연남동 맛집, 연남동 국수"));
         assertFalse(builder.writing(memo, Mood.CALM, "", List.of()).contains("자연스럽게 넣을 단어"));
     }
 

@@ -54,7 +54,7 @@ public class PromptBuilder {
                 emptyFieldRule(memo),
                 info.isEmpty() ? "" : INFO_RULE,
                 mood.getLabel(),
-                mood.getGuide(),
+                mood.getTone() + " " + mood.getEmoji(),
                 nickname.isBlank() ? "닉네임 없이 시작해." : "글 첫머리에 닉네임(\"" + nickname + "\")을 분위기에 맞게 넣어.",
                 order(memo, info),
                 headingExample(memo),
@@ -90,14 +90,16 @@ public class PromptBuilder {
 
                 ■ %s
                 "1. ", "2. ", "3. "으로 시작하는 문장 세 개. 가장 좋았던 점, 방문하기 좋은 이유, 추천하는 말 순서로 써.
+                문장마다 30~45자로 쓰고, 문장 중간에서 줄을 바꾸지 마.
 
                 [분위기: %s]
                 %s
 
                 [형식]
                 %s
+                - 이모지는 위 제목에 있는 것만 그대로 두고 새로 넣지 마.
                 - #, *, - 같은 마크다운 기호는 쓰지 마. 완성된 글만 출력하고 설명은 붙이지 마.
-                """.formatted(MAIN_RULE, Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getGuide(), LINE_RULE);
+                """.formatted(MAIN_RULE, Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getTone(), LINE_RULE);
         List<String> unused = keywords.stream().filter(word -> !body.contains(word)).toList();
         if (!unused.isEmpty()) {
             prompt += """
