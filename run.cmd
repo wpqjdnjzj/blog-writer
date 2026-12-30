@@ -13,7 +13,7 @@ for /d %%d in ("%ProgramFiles%\Java\jdk-*" "%ProgramFiles%\Eclipse Adoptium\jdk-
 if defined JDK set "JAVA_HOME=!JDK!"
 
 if "%~1"=="" (
-    call mvnw.cmd -q test-compile exec:java
+    call "%~dp0mvnw.cmd" -q test-compile exec:java
 ) else (
-    call mvnw.cmd %*
+    call "%~dp0mvnw.cmd" %*
 )
