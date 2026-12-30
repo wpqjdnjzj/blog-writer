@@ -27,14 +27,19 @@
                             <c:choose>
                                 <c:when test="${not empty draft.post}">
                                     <li><a href="${root}/ending" ${step == 4 ? 'aria-current="step"' : ''}><span>4</span>마무리</a></li>
+                                    <li><a href="${root}/design" ${step == 5 ? 'aria-current="step"' : ''}><span>5</span>디자인</a></li>
                                 </c:when>
-                                <c:otherwise><li class="locked"><span>4</span>마무리</li></c:otherwise>
+                                <c:otherwise>
+                                    <li class="locked"><span>4</span>마무리</li>
+                                    <li class="locked"><span>5</span>디자인</li>
+                                </c:otherwise>
                             </c:choose>
                         </c:when>
                         <c:otherwise>
                             <li class="locked"><span>2</span>지시문</li>
                             <li class="locked"><span>3</span>사실 확인</li>
                             <li class="locked"><span>4</span>마무리</li>
+                            <li class="locked"><span>5</span>디자인</li>
                         </c:otherwise>
                     </c:choose>
                 </ol>

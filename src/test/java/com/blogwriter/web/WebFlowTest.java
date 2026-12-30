@@ -107,6 +107,26 @@ class WebFlowTest {
     }
 
     @Test
+    void 확인한_글에_디자인을_입혀_보여_준다() throws Exception {
+        assertEquals("/", get("/design").uri().getPath());
+        get("/memo?category=RESTAURANT");
+        post("/memo", "name", "온기국수", "area", "연남동", "phone", "02-000-0000");
+        assertEquals("/check", get("/design").uri().getPath());
+
+        post("/check", "post", "제목: 연남동 온기국수\n\n안녕하세요!\n\n■ <b>막국수\n쫄깃해요. 주차도 돼요.");
+        String plain = get("/design").body();
+        assertTrue(plain.contains("<strong>1가지</strong>") && plain.contains("마무리 쓰기로"), plain);
+
+        post("/ending", "ending", "■ 자주 물어볼 것 같은 질문 (FAQ) 🔎\nQ. 맛있나요?\nA. 네!");
+        String design = get("/design").body();
+        assertTrue(design.contains("background-color: #fff593\"><b><u>자주 물어볼 것 같은 질문 (FAQ) 🔎</u></b>"), design);
+        assertTrue(design.contains("<b>Q. 맛있나요?</b></p>") && design.contains("text-align: center\">A. 네!</p>"), design);
+        assertTrue(design.contains("온기국수 위치 및 이용정보</u>") && design.contains("<b>📞전화번호</b>"), design);
+        assertTrue(design.contains("<u>&lt;b&gt;막국수</u>") && !design.contains("마무리 쓰기로"), design);
+        assertTrue(get("/check").body().contains("다음: 디자인 입히기"));
+    }
+
+    @Test
     void AI의_답_대신_지시문을_붙여넣으면_저장하지_않고_알려_준다() throws Exception {
         String notice = "AI에게 줄 지시문이 들어 있어 저장하지 않았습니다";
         get("/memo?category=RESTAURANT");
@@ -141,7 +161,7 @@ class WebFlowTest {
 
     @Test
     void 카테고리를_고르지_않으면_첫_화면으로_간다() throws Exception {
-        for (String path : new String[] {"/memo", "/prompt", "/check", "/ending", "/memo?category=WRONG"}) {
+        for (String path : new String[] {"/memo", "/prompt", "/check", "/ending", "/design", "/memo?category=WRONG"}) {
             assertEquals("/", get(path).uri().getPath(), path);
         }
         assertEquals("/", post("/memo", "name", "온기국수").uri().getPath());

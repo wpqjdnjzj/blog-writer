@@ -41,11 +41,26 @@ async function copyText(text) {
     }
 }
 
+// 디자인까지 복사: clipboard.write는 브라우저가 글꼴 같은 모양을 덧붙일 수 있어, 만들어 둔 HTML을 그대로 넣는다
+function copyStyled(source) {
+    const fill = (event) => {
+        event.preventDefault();
+        event.clipboardData.setData('text/html', source.innerHTML);
+        event.clipboardData.setData('text/plain', [...source.children].map((line) => line.textContent.trim()).join('\n'));
+    };
+    getSelection().selectAllChildren(source);
+    document.addEventListener('copy', fill);
+    const copied = document.execCommand('copy');
+    document.removeEventListener('copy', fill);
+    getSelection().removeAllRanges();
+    return copied;
+}
+
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-copy]');
     if (!button) return;
     const source = $(button.dataset.copy);
-    const copied = await copyText(source.value ?? source.textContent);
+    const copied = 'rich' in button.dataset ? copyStyled(source) : await copyText(source.value ?? source.textContent);
     button.dataset.label ??= button.textContent;
     button.textContent = copied ? '복사했습니다' : '복사하지 못했습니다';
     setTimeout(() => { button.textContent = button.dataset.label; }, 1800);

@@ -140,6 +140,7 @@ dd { margin: 0; text-align: right; }
 .preview h2 { margin: 0; }
 .preview small { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .paper { padding: 28px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; line-height: 1.9; white-space: pre-wrap; }
+.paper.styled { white-space: normal; }
 
 @media (max-width: 800px) {
     main { padding-top: 24px; }

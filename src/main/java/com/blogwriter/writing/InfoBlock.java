@@ -17,6 +17,8 @@ public record InfoBlock(String text) {
             "(?m)(?:^(?:\\d{1,2}[.)])?[^\\n\\p{L}\\p{N}\\[]*)?\\[\\s*위치\\s*정보\\s*][^\\n\\p{L}\\p{N}]*");
     private static final Pattern TITLE = Pattern.compile("^(?:■|#{1,6})?\\s*\\[?\\s*제목\\s*[::][^\\n]*");
     private static final Pattern HEADING = Pattern.compile("(?m)^[ \\t]*(?:■|#{1,6}[ \\t])");
+    private static final Pattern INFO_TITLE = Pattern.compile("(?:.+ )?위치 및 (?:주차|이용)정보");
+    private static final int MAX_LABEL = 12;
     private static final Map<String, String> ICONS = Map.of(
             "address", "📍",
             "directions", "🧭",
@@ -43,6 +45,16 @@ public record InfoBlock(String text) {
     /** 이 안내에 들어가는 칸인지 알려 줍니다. */
     static boolean contains(String fieldId) {
         return ICONS.containsKey(fieldId);
+    }
+
+    /** 글에 넣어 둔 안내의 첫 줄인지 알려 줍니다. */
+    static boolean isTitle(String line) {
+        return INFO_TITLE.matcher(line).matches();
+    }
+
+    /** "⏰영업시간"처럼 안내 항목의 이름을 적은 줄인지 알려 줍니다. */
+    static boolean isLabel(String line) {
+        return line.length() <= MAX_LABEL && ICONS.values().stream().anyMatch(line::startsWith);
     }
 
     public static boolean isMarked(String post) {

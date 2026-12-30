@@ -21,6 +21,11 @@ public final class Ending {
         return START.matcher(post).find();
     }
 
+    /** 꿀팁, FAQ, 3줄 결론의 제목 줄인지 알려 줍니다. */
+    static boolean isHeading(String line) {
+        return START.matcher(line).lookingAt();
+    }
+
     /** 마무리를 뺀 본문입니다. */
     public static String bodyOf(String post) {
         Matcher start = START.matcher(post);
