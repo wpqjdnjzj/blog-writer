@@ -2,6 +2,7 @@ package com.blogwriter.web;
 
 import com.blogwriter.form.Memo;
 import com.blogwriter.form.Mood;
+import com.blogwriter.writing.InfoBlock;
 import com.blogwriter.writing.Keyword;
 import com.blogwriter.writing.KeywordSuggester;
 import com.blogwriter.writing.PromptBuilder;
@@ -40,6 +41,7 @@ public class PromptServlet extends HttpServlet {
         request.setAttribute("moods", Mood.values());
         request.setAttribute("choices", choices);
         request.setAttribute("maxKeywords", MAX_KEYWORDS);
+        request.setAttribute("hasInfo", !InfoBlock.of(memo).isEmpty());
         request.setAttribute("prompt",
                 new PromptBuilder().writing(memo, draft.getMood(), draft.getNickname(), draft.getKeywords()));
         Requests.show(request, response, "prompt");

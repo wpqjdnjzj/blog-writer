@@ -12,6 +12,8 @@ final class SampleDraft {
 
             안녕하세요, 하루예요. 근처에 볼일이 있던 토요일, 동료와 함께 점심을 먹으러 온기국수에 다녀왔어요.
 
+            [위치 정보]
+
             ■ 들기름 막국수
             들기름 막국수는 12,000원이에요. 들기름 향이 진하고 면이 쫄깃했어요.
 
@@ -22,7 +24,7 @@ final class SampleDraft {
             창가 자리가 넓고 조용해요. 토요일 낮 12시에 가서 20분 기다렸어요. 주차는 건물 뒤에 할 수 있어요.
 
             ■ 마무리
-            여름에 또 가고 싶어요. 영업시간은 오전 11시부터 저녁 8시 30분까지이고, 월요일은 쉬어요.""";
+            여름에 또 가고 싶어요. 저녁 8시 30분까지 하고, 월요일은 쉬어요.""";
 
     private SampleDraft() {
     }
@@ -43,7 +45,10 @@ final class SampleDraft {
                 Map.entry("space", "창가 자리가 넓고 조용해요"),
                 Map.entry("tip", "토요일 12시에 20분 기다렸어요"),
                 Map.entry("revisit", "여름에 또 가고 싶어요"),
-                Map.entry("hours", "11:00~20:30, 월요일 휴무")));
+                Map.entry("address", "서울 마포구 ○○로 10, 1층"),
+                Map.entry("directions", "홍대입구역 3번 출구에서 걸어서 8분"),
+                Map.entry("hours", "11:00~20:30\n월요일 휴무"),
+                Map.entry("phone", "02-000-0000")));
         draft.setKeywords(List.of("연남동 맛집", "연남동 들기름 막국수"));
         draft.setPost(POST);
         return draft;

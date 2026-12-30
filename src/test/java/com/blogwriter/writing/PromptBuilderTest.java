@@ -21,8 +21,15 @@ class PromptBuilderTest {
         String prompt = builder.writing(memo, Mood.PLAIN, "", List.of());
         assertTrue(prompt.contains("- 가게 이름: 온기국수\n- 지역: 연남동\n- 대표 메뉴를 먹어 본 느낌: 면이 쫄깃해요"), prompt);
         String rule = prompt.lines().filter(line -> line.contains("언급하지 마")).findFirst().orElseThrow();
-        assertTrue(rule.contains("교통·주차") && rule.contains("곁들인 메뉴를 먹어 본 느낌"), rule);
+        assertTrue(rule.contains("주차 안내") && rule.contains("곁들인 메뉴를 먹어 본 느낌"), rule);
         assertFalse(rule.contains("대표 메뉴를 먹어 본 느낌"), rule);
+    }
+
+    @Test
+    void 위치_정보를_적었을_때만_자리를_남기라고_한다() {
+        Memo info = Memo.of(Category.RESTAURANT, Map.of("name", "온기국수", "area", "연남동", "phone", "02-000-0000"));
+        assertTrue(builder.writing(info, Mood.PLAIN, "", List.of()).contains("도입부 → [위치 정보] → "));
+        assertFalse(builder.writing(memo, Mood.PLAIN, "", List.of()).contains("[위치 정보]"));
     }
 
     @Test

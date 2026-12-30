@@ -13,11 +13,21 @@ public final class FormCatalog {
     private record Text(String label, String placeholder) {
     }
 
+    private static final String INFO = "위치 및 주차정보";
+
     private static final List<FormSection> BASE = List.of(
             new FormSection("시작", List.of(
                     required("name", "가게 이름", "예: 온기국수"),
                     required("area", "지역", "예: 연남동"),
                     full("reason", "찾아간 이유", "예: 근처에 볼일이 있어 점심을 먹으러 갔어요"))),
+            new FormSection(INFO, "적은 그대로 글의 도입부 다음에 들어갑니다. 비운 항목은 빠집니다.", List.of(
+                    full("address", "주소", "예: 서울 마포구 ○○로 10, 1층"),
+                    longer("directions", "찾아오시는 길", "예: 홍대입구역 3번 출구에서 걸어서 8분"),
+                    longer("hours", "영업시간", "예: 11:00~20:30, 월요일 휴무"),
+                    half("phone", "전화번호", "예: 02-000-0000"),
+                    half("freeParking", "무료주차", "예: 불가"),
+                    longer("parking", "주차 안내", "예: 매장 주차장이 없어 근처 공영주차장을 이용해야 해요"),
+                    full("link", "블로그", "예: https://blog.naver.com/아이디"))),
             new FormSection("대표 메뉴", List.of(
                     half("main", "메뉴 이름", "예: 들기름 막국수"),
                     half("price", "가격", "예: 11,000원"),
@@ -29,21 +39,17 @@ public final class FormCatalog {
             new FormSection("공간과 이용 정보", List.of(
                     longer("space", "공간 분위기", "예: 창가 자리가 넓고 조용해요"),
                     full("tip", "대기·방문 정보", "예: 토요일 12시에 20분 기다렸어요"),
-                    full("priceList", "다른 메뉴와 가격대", "예: 비빔국수 10,000원"),
-                    full("access", "교통·주차", "예: 홍대입구역 3번 출구에서 걸어서 8분"))),
+                    full("priceList", "다른 메뉴와 가격대", "예: 비빔국수 10,000원"))),
             new FormSection("마무리", List.of(
                     half("revisit", "다시 갈 생각", "예: 여름에 또 가고 싶어요"),
-                    half("recommend", "추천하고 싶은 사람", "예: 담백한 국수를 좋아하는 분"),
-                    full("hours", "영업시간·휴무", "예: 11:00~20:30, 월요일 휴무"),
-                    full("address", "주소", "예: 서울 마포구 ○○로 10"),
-                    full("phone", "전화번호", "예: 02-000-0000"))));
+                    half("recommend", "추천하고 싶은 사람", "예: 담백한 국수를 좋아하는 분"))));
 
     private static final Map<Category, List<String>> TITLES = Map.of(
-            Category.CAFE, List.of("시작", "음료와 디저트", "함께 주문한 것", "공간과 이용 정보", "마무리"),
-            Category.PLACE, List.of("시작", "둘러본 곳", "함께 즐긴 것", "이용 정보", "마무리"),
-            Category.LODGING, List.of("시작", "객실", "부대시설", "분위기와 이용 정보", "마무리"),
-            Category.BEAUTY, List.of("시작", "받은 시술", "추가로 받은 관리", "매장과 예약 정보", "마무리"),
-            Category.CONTENT, List.of("작품", "감상", "줄거리", "눈여겨볼 점", "마무리"));
+            Category.CAFE, List.of("시작", INFO, "음료와 디저트", "함께 주문한 것", "공간과 이용 정보", "마무리"),
+            Category.PLACE, List.of("시작", INFO, "둘러본 곳", "함께 즐긴 것", "이용 정보", "마무리"),
+            Category.LODGING, List.of("시작", INFO, "객실", "부대시설", "분위기와 이용 정보", "마무리"),
+            Category.BEAUTY, List.of("시작", INFO, "받은 시술", "추가로 받은 관리", "매장과 예약 정보", "마무리"),
+            Category.CONTENT, List.of("작품", INFO, "감상", "줄거리", "눈여겨볼 점", "마무리"));
 
     private static final Map<Category, Map<String, Text>> TEXTS = Map.of(
             Category.CAFE, Map.of(
@@ -68,7 +74,7 @@ public final class FormCatalog {
                     entry("space", new Text("전체 분위기", "예: 한적하고 그늘이 많아요")),
                     entry("priceList", new Text("다른 요금", "예: 어린이 3,000원")),
                     entry("recommend", new Text("추천하고 싶은 사람", "예: 천천히 걷는 여행을 좋아하는 분")),
-                    entry("hours", new Text("운영시간·휴무", "예: 09:00~18:00, 월요일 휴무"))),
+                    entry("hours", new Text("운영시간", "예: 09:00~18:00, 월요일 휴무"))),
             Category.LODGING, Map.ofEntries(
                     entry("name", new Text("숙소 이름", "예: 물결스테이")),
                     entry("area", new Text("지역", "예: 속초")),
@@ -112,7 +118,8 @@ public final class FormCatalog {
 
     private static final Map<Category, Set<String>> HIDDEN = Map.of(
             Category.CONTENT,
-            Set.of("price", "sideReview", "tip", "priceList", "access", "hours", "address", "phone"));
+            Set.of("price", "sideReview", "tip", "priceList",
+                    "address", "directions", "hours", "phone", "freeParking", "parking", "link"));
 
     private FormCatalog() {
     }
@@ -130,8 +137,8 @@ public final class FormCatalog {
                         return text == null ? field : field.withText(text.label(), text.placeholder());
                     })
                     .toList();
-            return new FormSection(titles == null ? section.title() : titles.get(i), fields);
-        }).toList();
+            return new FormSection(titles == null ? section.title() : titles.get(i), section.note(), fields);
+        }).filter(section -> !section.fields().isEmpty()).toList();
     }
 
     public static List<FormField> fieldsOf(Category category) {

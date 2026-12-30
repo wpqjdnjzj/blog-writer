@@ -9,8 +9,12 @@ import java.util.stream.Collectors;
 /** AI 채팅에 붙여넣을 지시문을 만듭니다. */
 public class PromptBuilder {
 
+    private static final String INFO_RULE = "- 도입부가 끝나면 한 줄에 " + InfoBlock.MARK + "라고만 써."
+            + " 주소, 영업시간, 전화번호, 주차 안내를 내가 그 자리에 직접 넣을 거니까 본문에 목록으로 다시 쓰지 마.\n";
+
     /** 메모를 블로그 글로 다듬는 지시문입니다. */
     public String writing(Memo memo, Mood mood, String nickname, List<String> keywords) {
+        InfoBlock info = InfoBlock.of(memo);
         String prompt = """
                 내가 직접 경험하고 적은 메모를 네이버 블로그 글로 다듬어 줘.
 
@@ -18,7 +22,7 @@ public class PromptBuilder {
                 - 메모에 없는 이름, 가격, 시간, 숫자, 재료, 서비스, 함께 간 사람, 경험을 새로 만들지 마.
                 - 내가 적은 느낌은 표현만 다듬어. 소리, 냄새, 편안함처럼 그럴듯한 장면이나 평가도 메모에 없으면 쓰지 마.
                 - 이름, 가격, 주소, 전화번호, 시간은 메모 그대로 옮겨.
-                %s
+                %s%s
                 [분위기: %s]
                 %s
                 %s
@@ -35,10 +39,11 @@ public class PromptBuilder {
                 - 완성된 글만 출력하고 설명은 붙이지 마.
                 """.formatted(
                 emptyFieldRule(memo),
+                info.isEmpty() ? "" : INFO_RULE,
                 mood.getLabel(),
                 mood.getGuide(),
                 nickname.isBlank() ? "닉네임 없이 시작해." : "글 첫머리에 닉네임(\"" + nickname + "\")을 분위기에 맞게 넣어.",
-                String.join(" → ", memo.category().getOutline()),
+                "도입부 → " + (info.isEmpty() ? "" : InfoBlock.MARK + " → ") + String.join(" → ", memo.category().getOutline()),
                 targetLength(memo));
         if (!keywords.isEmpty()) {
             prompt += """

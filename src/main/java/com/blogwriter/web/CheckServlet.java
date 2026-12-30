@@ -28,6 +28,7 @@ public class CheckServlet extends HttpServlet {
             Requests.redirect(request, response, "/memo");
             return;
         }
+        draft.updateInfo();
         if (!draft.getPost().isEmpty()) {
             Memo memo = draft.toMemo();
             CheckResult result = new FactChecker().check(draft.getPost(), memo, draft.getKeywords());
@@ -46,6 +47,10 @@ public class CheckServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         Draft draft = Requests.draft(request);
+        if (!draft.isReady()) {
+            Requests.redirect(request, response, "/memo");
+            return;
+        }
         draft.setPost(Requests.text(request, "post", MAX_POST));
         String confirm = request.getParameter("confirm");
         if (confirm != null) {

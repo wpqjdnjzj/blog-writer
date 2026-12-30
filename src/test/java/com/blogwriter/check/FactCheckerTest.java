@@ -64,8 +64,8 @@ class FactCheckerTest {
 
     @Test
     void 숫자가_같아도_단위가_다르면_찾는다() {
-        assertEquals(List.of("8번"), labels("8번 출구 앞", Map.of("access", "역에서 8분")));
-        assertEquals(List.of(), labels("걸어서 8분", Map.of("access", "역에서 8분")));
+        assertEquals(List.of("8번"), labels("8번 출구 앞", Map.of("directions", "역에서 8분")));
+        assertEquals(List.of(), labels("걸어서 8분", Map.of("directions", "역에서 8분")));
     }
 
     @Test
@@ -78,7 +78,7 @@ class FactCheckerTest {
     @Test
     void 메모에_없는_주제를_찾고_고른_단어에_있으면_넘어간다() {
         assertEquals(List.of("주차", "직원·친절"), labels("주차도 되고 직원분도 친절해요", Map.of()));
-        assertEquals(List.of(), labels("주차는 어려워요", Map.of("access", "주차 불가")));
+        assertEquals(List.of(), labels("주차는 어려워요", Map.of("directions", "주차 불가")));
         assertEquals(List.of(), labels("혼밥하기 좋아요", Map.of(), "연남동 혼밥"));
     }
 

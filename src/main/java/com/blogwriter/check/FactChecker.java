@@ -2,6 +2,7 @@ package com.blogwriter.check;
 
 import com.blogwriter.form.FormField;
 import com.blogwriter.form.Memo;
+import com.blogwriter.writing.InfoBlock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -51,7 +52,7 @@ public class FactChecker {
     private final NumberReader numberReader = new NumberReader();
 
     public CheckResult check(String post, Memo memo, List<String> keywords) {
-        String allowed = memo.text() + "\n" + String.join("\n", keywords);
+        String allowed = memo.text() + "\n" + String.join("\n", keywords) + "\n" + InfoBlock.of(memo).text();
         List<Mention> mentions = numberReader.read(post);
         List<Finding> findings = new ArrayList<>();
         findings.addAll(findNumbers(mentions, allowed));

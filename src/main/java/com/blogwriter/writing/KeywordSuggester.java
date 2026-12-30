@@ -67,7 +67,7 @@ public class KeywordSuggester {
         if (Pattern.compile("웨이팅|대기|기다[렸리]").matcher(memo.get("tip")).find()) {
             found.putIfAbsent(name + " 웨이팅", "메모에 대기 정보가 있음");
         }
-        if (text.contains("주차")) {
+        if (memo.has("parking") || memo.has("freeParking") || text.contains("주차")) {
             found.putIfAbsent(name + " 주차", "메모에 주차 정보가 있음");
         }
         if (text.contains("예약")) {

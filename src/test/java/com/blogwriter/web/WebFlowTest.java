@@ -75,6 +75,19 @@ class WebFlowTest {
     }
 
     @Test
+    void 위치와_주차_안내가_도입부_다음에_들어가고_오류로_찾지_않는다() throws Exception {
+        String form = get("/memo?category=CAFE").body();
+        assertTrue(form.indexOf("위치 및 주차정보") < form.indexOf("음료나 디저트 이름") && form.contains("찾아오시는 길"));
+        String prompt = post("/memo", "name", "느린오후", "area", "연남동", "main", "밤 라떼",
+                "hours", "매일 17:00 - 다음 날 02:00\r\n01:00 라스트오더", "freeParking", "불가").body();
+        assertTrue(prompt.contains("자동으로 들어갑니다"), prompt);
+        String checked = post("/check", "post", "안녕하세요!\r\n\r\n[위치 정보]\r\n\r\n■ 밤 라떼\r\n고소해요.").body();
+        assertTrue(checked.contains("안녕하세요!\n\n느린오후 위치 및 주차정보\n\n⏰영업시간\n매일 17:00 - 다음 날 02:00\n"
+                + "01:00 라스트오더\n🚗무료주차\n불가\n\n■ 밤 라떼"), checked);
+        assertTrue(checked.contains("규칙으로 찾을 수 있는 문제는 없습니다") && !checked.contains("다르게 적힌 메모"), checked);
+    }
+
+    @Test
     void 필수_칸이_비면_적은_내용을_남기고_다시_묻는다() throws Exception {
         get("/memo?category=RESTAURANT");
         HttpResponse<String> response = post("/memo", "name", "온기국수");

@@ -25,7 +25,7 @@ class KeywordSuggesterTest {
     @Test
     void 메모에_근거가_있을_때만_추천한다() {
         List<String> words = suggest(Category.CAFE, Map.of(
-                "name", "느린오후", "area", "연남동, 홍대", "tip", "20분 기다렸어요", "access", "주차 불가"));
+                "name", "느린오후", "area", "연남동, 홍대", "tip", "20분 기다렸어요", "freeParking", "불가"));
         assertTrue(words.containsAll(List.of("연남동 카페", "홍대 카페", "느린오후 웨이팅", "느린오후 주차")), words.toString());
         assertTrue(!words.contains("느린오후 가격") && !words.contains("느린오후 예약"), words.toString());
     }

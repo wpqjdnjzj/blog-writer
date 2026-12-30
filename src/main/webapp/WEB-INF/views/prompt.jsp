@@ -47,6 +47,9 @@
                 <a class="button" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a>
                 <a class="button" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
             </div>
+            <c:if test="${hasInfo}">
+                <p class="help after">AI가 쓴 글의 [위치 정보] 자리에는 다음 단계에서 주소와 주차 안내가 자동으로 들어갑니다.</p>
+            </c:if>
             <a class="next" href="${root}/check">글을 받았다면 사실 확인으로</a>
         </section>
     </div>

@@ -15,6 +15,7 @@
         <c:forEach items="${sections}" var="section" varStatus="status">
             <fieldset>
                 <legend>${section.title}</legend>
+                <c:if test="${not empty section.note}"><p class="help">${section.note}</p></c:if>
                 <div class="fields">
                     <c:forEach items="${section.fields}" var="field">
                         <c:set var="lacking" value="${not empty missing and missing.contains(field.id)}"/>

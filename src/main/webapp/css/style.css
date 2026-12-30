@@ -75,6 +75,7 @@ h3 { margin: 24px 0 6px; font-size: 15px; }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .actions .help { margin: 0; }
+.help.after { margin: 12px 0 0; }
 
 fieldset { min-width: 0; margin: 0 0 20px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 16px; font-weight: 700; }

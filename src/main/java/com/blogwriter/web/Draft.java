@@ -3,6 +3,7 @@ package com.blogwriter.web;
 import com.blogwriter.form.Category;
 import com.blogwriter.form.Memo;
 import com.blogwriter.form.Mood;
+import com.blogwriter.writing.InfoBlock;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,6 +24,7 @@ public class Draft implements Serializable {
     private List<String> keywords = new ArrayList<>();
     private List<String> customKeywords = new ArrayList<>();
     private String post = "";
+    private String placedInfo = "";
     private Set<String> confirmed = new HashSet<>();
 
     public Memo toMemo() {
@@ -82,8 +84,25 @@ public class Draft implements Serializable {
         return post;
     }
 
+    /** 받은 글을 저장하면서 위치·주차 안내를 넣습니다. */
     public void setPost(String post) {
         this.post = post;
+        if (post.isEmpty() || InfoBlock.isMarked(post)) {
+            placedInfo = "";
+        }
+        updateInfo();
+    }
+
+    /** 글에 넣어 둔 안내를 지금 메모에 맞춥니다. 사용자가 글에서 고치거나 지운 안내는 건드리지 않습니다. */
+    public void updateInfo() {
+        InfoBlock info = InfoBlock.of(toMemo());
+        if (post.isEmpty() || (!placedInfo.isEmpty() && placedInfo.equals(info.text()))) {
+            return;
+        }
+        post = placedInfo.isEmpty()
+                ? info.placeIn(post)
+                : post.replace(placedInfo, info.text()).replaceAll("\\n{3,}", "\n\n").strip();
+        placedInfo = info.text();
     }
 
     /** 사용자가 "맞는 내용"이라고 확인한 항목의 id입니다. */
