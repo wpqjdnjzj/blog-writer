@@ -1,0 +1,10 @@
+<!-- 이미지를 만들 때만 씁니다. Render처럼 여러 사람이 같은 주소를 쓰는 곳은 Maven Central이 429로 막을 때가 있어 Google의 복사본에서 받습니다. -->
+<settings>
+    <mirrors>
+        <mirror>
+            <id>google-maven-central</id>
+            <url>https://maven-central-asia.storage-download.googleapis.com/maven2</url>
+            <mirrorOf>central</mirrorOf>
+        </mirror>
+    </mirrors>
+</settings>

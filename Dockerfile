@@ -1,9 +1,9 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY pom.xml .
+COPY pom.xml maven-settings.xml ./
 COPY src src
 # 테스트는 GitHub Actions에서 따로 돌립니다.
-RUN mvn -B -q package -DskipTests
+RUN mvn -B -q -s maven-settings.xml package -DskipTests
 
 FROM tomcat:11.0-jre21-temurin
 # 메모리 512MB, CPU 0.1개인 무료 서버에서 빨리 켜지도록 맞춥니다.
