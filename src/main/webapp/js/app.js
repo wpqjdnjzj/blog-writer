@@ -103,52 +103,13 @@ if (post) {
     post.addEventListener('input', update);
     update();
 
-    // 사실 확인은 강조 표시를 뺀 글로 하므로, 남은 글자가 원래 글의 몇 번째인지 센다
-    const plainPositions = () => {
-        const marks = new Set();
-        for (const { 0: marked, index } of post.value.matchAll(/\{\{[^{}]+\}\}|\{[^{}]+\}/g)) {
-            for (let i = 0; marked[i] === '{'; i++) marks.add(index + i).add(index + marked.length - 1 - i);
-        }
-        return [...Array(post.value.length).keys()].filter((i) => !marks.has(i));
-    };
-
     document.querySelectorAll('[data-find]').forEach((button) => button.addEventListener('click', () => {
         const word = button.dataset.find;
-        const positions = plainPositions();
-        const plain = positions.map((i) => post.value[i]).join('');
         let start = Number(button.dataset.at);
-        if (!plain.startsWith(word, start)) start = plain.indexOf(word);
+        if (!post.value.startsWith(word, start)) start = post.value.indexOf(word);
         if (start < 0) return;
         post.focus();
-        post.setSelectionRange(positions[start], positions[start + word.length - 1] + 1);
-        post.scrollTop = post.scrollHeight * (positions[start] / post.value.length) - post.clientHeight / 2;
-    }));
-
-    // 선택한 말을 강조 표시로 묶기. 같은 표시가 있으면 풀고, 다른 표시가 있으면 바꾼다
-    document.querySelectorAll('[data-emphasis]').forEach((button) => button.addEventListener('click', () => {
-        const text = post.value;
-        let [start, end] = [post.selectionStart, post.selectionEnd];
-        while (start < end && /\s/.test(text[start])) start++;
-        while (start < end && /\s/.test(text[end - 1])) end--;
-        if (start === end) {
-            $('emphasis-help').textContent = '먼저 글에서 강조할 말을 선택해 주세요.';
-            return;
-        }
-        while (text[start - 1] === '{') start--;
-        while (text[end] === '}') end++;
-        const picked = text.slice(start, end);
-        const word = picked.replace(/[{}]/g, '');
-        const level = Number(button.dataset.emphasis);
-        const marked = picked.match(/^\{*/)[0].length === level ? word : '{'.repeat(level) + word + '}'.repeat(level);
-        const scroll = post.scrollTop;
-        post.focus();
-        post.setSelectionRange(start, end);
-        // setRangeText와 달리 Ctrl+Z로 되돌릴 수 있다
-        if (!document.execCommand('insertText', false, marked)) {
-            post.setRangeText(marked);
-            update();
-        }
-        post.setSelectionRange(start, start + marked.length);
-        post.scrollTop = scroll;
+        post.setSelectionRange(start, start + word.length);
+        post.scrollTop = post.scrollHeight * (start / post.value.length) - post.clientHeight / 2;
     }));
 }

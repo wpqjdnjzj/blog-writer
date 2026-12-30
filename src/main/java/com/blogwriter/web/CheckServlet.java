@@ -37,15 +37,15 @@ public class CheckServlet extends HttpServlet {
         draft.updateInfo();
         if (!draft.getPost().isEmpty()) {
             Memo memo = draft.toMemo();
-            CheckResult result = new FactChecker().check(draft.getPlainPost(), memo, draft.getKeywords());
+            CheckResult result = new FactChecker().check(draft.getPost(), memo, draft.getKeywords());
             // 글을 고쳐서 사라진 항목은 확인 기록에서도 지웁니다. 나중에 다시 나타나면 새로 확인합니다.
             List<String> found = result.findings().stream().map(Finding::id).toList();
             draft.getConfirmed().retainAll(found);
 
             request.setAttribute("result", result.without(draft.getConfirmed()));
-            request.setAttribute("parsed", Post.parse(draft.getPlainPost()));
+            request.setAttribute("parsed", Post.parse(draft.getPost()));
             request.setAttribute("hasEnding", Ending.isIn(draft.getPost()));
-            request.setAttribute("recheck", new PromptBuilder().recheck(memo, draft.getPlainPost()));
+            request.setAttribute("recheck", new PromptBuilder().recheck(memo, draft.getPost()));
         }
         request.setAttribute("maxPost", MAX_POST);
         Requests.show(request, response, "check");

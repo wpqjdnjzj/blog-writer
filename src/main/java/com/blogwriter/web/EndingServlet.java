@@ -30,7 +30,7 @@ public class EndingServlet extends HttpServlet {
 
     private void show(HttpServletRequest request, HttpServletResponse response, Draft draft)
             throws ServletException, IOException {
-        String body = Ending.bodyOf(draft.getPlainPost());
+        String body = Ending.bodyOf(draft.getPost());
         CheckResult result = new FactChecker().check(body, draft.toMemo(), draft.getKeywords());
         request.setAttribute("openFindings", result.without(draft.getConfirmed()).findings().size());
         request.setAttribute("prompt", new PromptBuilder().ending(body, draft.getMood(), draft.getKeywords()));

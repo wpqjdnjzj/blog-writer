@@ -3,7 +3,6 @@ package com.blogwriter.web;
 import com.blogwriter.form.Category;
 import com.blogwriter.form.Memo;
 import com.blogwriter.form.Mood;
-import com.blogwriter.writing.Emphasis;
 import com.blogwriter.writing.InfoBlock;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -88,11 +87,6 @@ public class Draft implements Serializable {
 
     public String getPost() {
         return post;
-    }
-
-    /** 강조 표시를 뺀 글입니다. 메모와 비교하거나 AI에게 다시 줄 때 씁니다. */
-    public String getPlainPost() {
-        return Emphasis.strip(post);
     }
 
     /** 받은 글을 저장하면서 위치·주차 안내를 넣습니다. */

@@ -18,9 +18,6 @@ public class PromptBuilder {
             + " 주소, 영업시간, 전화번호, 주차 안내를 내가 그 자리에 직접 넣을 거니까 본문에 목록으로 다시 쓰지 마.\n";
     private static final String LINE_RULE = "- 휴대폰에서 읽기 편하게 한 줄을 15~30자쯤에서 자연스럽게 끊어 줄을 바꾸고, 2~5줄마다 한 줄을 비워.";
 
-    private static final String EMPHASIS_RULE = "- 강조할 말은 중괄호로 {이렇게} 묶고, 아주 강조할 말은 두 번 겹쳐 {{이렇게}} 묶어. 강조는 %s, 아주 강조는 %s만 해."
-            + " 좋았던 점, 꿀팁, 주의할 점처럼 기억하면 좋은 말을 2~15자쯤만 한 줄 안에서 묶어. 금액, 제목, 중제목에는 쓰지 마.";
-
     /** AI의 답이 아니라 여기서 만든 지시문을 붙여넣은 글인지 알려 줍니다. */
     public static boolean isPrompt(String text) {
         return text.contains(MAIN_RULE) || text.contains(RECHECK);
@@ -50,7 +47,6 @@ public class PromptBuilder {
                 - 첫 줄은 "제목: ..."으로 시작하고, 제목은 35자 이내로 써.
                 - 중제목은 "■ %s"처럼 한 줄로 써. 도입부에는 중제목을 붙이지 마. #, *, - 같은 마크다운 기호는 쓰지 마.
                 %s
-                %s
                 - 길이는 공백 제외 %s. 짧게 요약하지 말고, 메모에 적은 내용을 하나도 빠뜨리지 말고 한 가지마다 3~5문장으로 풀어 써.
                   왜 좋았는지 이어서 말하고, 앞뒤 내용을 연결하는 문장으로 늘려. 메모에 없는 사실을 더하거나 같은 말을 되풀이해서 늘리지는 마.
                 - 완성된 글만 출력하고 설명은 붙이지 마.
@@ -64,7 +60,6 @@ public class PromptBuilder {
                 order(memo, info),
                 headingExample(memo),
                 LINE_RULE,
-                EMPHASIS_RULE.formatted("중제목마다 한 번쯤", "글 전체에서 한두 번"),
                 targetLength(memo));
         if (!keywords.isEmpty()) {
             prompt += """
@@ -103,11 +98,9 @@ public class PromptBuilder {
 
                 [형식]
                 %s
-                %s
                 - 이모지는 위 제목에 있는 것만 그대로 두고 새로 넣지 마.
                 - #, *, - 같은 마크다운 기호는 쓰지 마. 완성된 글만 출력하고 설명은 붙이지 마.
-                """.formatted(MAIN_RULE, Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getTone(), LINE_RULE,
-                EMPHASIS_RULE.formatted("2~3번", "한 번"));
+                """.formatted(MAIN_RULE, Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getTone(), LINE_RULE);
         List<String> unused = keywords.stream().filter(word -> !body.contains(word)).toList();
         if (!unused.isEmpty()) {
             prompt += """
