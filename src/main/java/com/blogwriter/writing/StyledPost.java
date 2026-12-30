@@ -2,24 +2,26 @@ package com.blogwriter.writing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** 본문을 서식과 함께 블로그 편집기에 붙여넣을 수 있도록 줄마다 모양을 정한 것입니다. */
+/** 본문을 디자인할 수 있도록 줄마다 역할을 정한 것입니다. 역할에 맞는 모양은 css/post.css에 있습니다. */
 public record StyledPost(List<Line> lines) {
 
-    public enum Kind { HEADING, BOLD, TEXT, BLANK }
+    public enum Kind { HEADING, LABEL, QUESTION, TEXT, BLANK }
 
-    /** color는 꿀팁, FAQ, 3줄 결론의 제목에 칠하는 배경색입니다. 다른 줄에서는 비어 있습니다. */
-    public record Line(Kind kind, String text, String color) {
+    /** highlight는 형광펜을 칠할 꿀팁, FAQ, 3줄 결론의 제목에만 있습니다. 다른 줄에서는 비어 있습니다. */
+    public record Line(Kind kind, String text, String highlight) {
 
         private static final Line BLANK = new Line(Kind.BLANK, "", "");
+
+        /** CSS 클래스 이름입니다. 예: "heading faq" */
+        public String getStyle() {
+            return (kind.name().toLowerCase(Locale.ROOT) + " " + highlight).strip();
+        }
     }
 
     private enum Section { BODY, INFO, TIPS, FAQ, SUMMARY }
-
-    private static final String PINK = "#ffc8c8";
-    private static final String YELLOW = "#fff593";
-    private static final String SKY = "#9bdfff";
 
     private static final Pattern QUESTION = Pattern.compile("^Q\\s*\\d*\\s*[.:)].*");
     private static final Pattern ANSWER = Pattern.compile("^A\\s*\\d*\\s*[.:)].*");
@@ -45,9 +47,9 @@ public record StyledPost(List<Line> lines) {
                     lines.add(Line.BLANK);
                 }
                 lines.add(new Line(Kind.HEADING, row.replaceFirst("^■\\s*", ""), switch (section) {
-                    case TIPS -> PINK;
-                    case FAQ -> YELLOW;
-                    case SUMMARY -> SKY;
+                    case TIPS -> "tips";
+                    case FAQ -> "faq";
+                    case SUMMARY -> "summary";
                     case BODY, INFO -> "";
                 }));
             } else if (section == Section.SUMMARY) {
@@ -64,8 +66,8 @@ public record StyledPost(List<Line> lines) {
                 }
                 question = section == Section.FAQ
                         && (QUESTION.matcher(row).matches() || question && !ANSWER.matcher(row).matches());
-                boolean bold = question || section == Section.INFO && InfoBlock.isLabel(row);
-                lines.add(new Line(bold ? Kind.BOLD : Kind.TEXT, row, ""));
+                boolean label = section == Section.INFO && InfoBlock.isLabel(row);
+                lines.add(new Line(question ? Kind.QUESTION : label ? Kind.LABEL : Kind.TEXT, row, ""));
             }
             afterBlank = false;
         }

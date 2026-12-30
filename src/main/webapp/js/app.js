@@ -41,11 +41,29 @@ async function copyText(text) {
     }
 }
 
-// 디자인까지 복사: clipboard.write는 브라우저가 글꼴 같은 모양을 덧붙일 수 있어, 만들어 둔 HTML을 그대로 넣는다
+// 블로그 편집기에는 CSS 파일이 따라가지 않으므로, post.css로 정한 모양을 줄마다 직접 적은 HTML로 바꾸기
+const hex = (color) => `#${color.match(/\d+/g).slice(0, 3).map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`;
+
+function inlined(line) {
+    const letters = line.firstElementChild;
+    const [base, row, look] = [line.parentElement, line, letters].map((element) => getComputedStyle(element));
+    const style = [];
+    if (look.fontSize !== base.fontSize) style.push(`font-size: ${look.fontSize}`);
+    if (look.color !== base.color) style.push(`color: ${hex(look.color)}`);
+    if (look.backgroundColor !== 'rgba(0, 0, 0, 0)') style.push(`background-color: ${hex(look.backgroundColor)}`);
+    let html = letters.innerHTML;
+    if (look.textDecorationLine.includes('underline')) html = `<u>${html}</u>`;
+    if (Number(look.fontWeight) >= 600) html = `<b>${html}</b>`;
+    if (style.length > 0) html = `<span style="${style.join('; ')}">${html}</span>`;
+    return `<p style="margin: ${row.margin}; text-align: ${row.textAlign}">${html}</p>`;
+}
+
+// 디자인까지 복사: clipboard.write는 브라우저가 글꼴 같은 모양을 덧붙일 수 있어, 만든 HTML을 그대로 넣는다
 function copyStyled(source) {
+    const html = [...source.children].map(inlined).join('');
     const fill = (event) => {
         event.preventDefault();
-        event.clipboardData.setData('text/html', source.innerHTML);
+        event.clipboardData.setData('text/html', html);
         event.clipboardData.setData('text/plain', [...source.children].map((line) => line.textContent.trim()).join('\n'));
     };
     getSelection().selectAllChildren(source);

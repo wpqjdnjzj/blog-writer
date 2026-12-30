@@ -11,6 +11,7 @@
     <title><c:out value="${title}"/> | 블로그작성기</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="${root}/css/style.css">
+    <link rel="stylesheet" href="${root}/css/post.css">
 </head>
 <body>
 <header class="top">

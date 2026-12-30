@@ -1,0 +1,18 @@
+/*
+ * 블로그에 붙여넣을 글의 디자인입니다. 여기만 고치면 미리보기와 복사한 글이 함께 바뀝니다.
+ * 정렬과 여백은 p에, 글자 모양은 span에 적습니다.
+ * 복사할 때 따라가는 것: 정렬, 여백, 글자 크기, 글자색, 배경색, 굵게, 밑줄 (js/app.js의 inlined)
+ */
+.post p { margin: 0; text-align: center; }
+
+/* 중제목 */
+.post .heading span { font-size: 19px; font-weight: 700; text-decoration: underline; }
+
+/* 형광펜: 꿀팁, FAQ, 3줄 결론의 제목 */
+.post .tips span { background-color: #ffc8c8; }
+.post .faq span { background-color: #fff593; }
+.post .summary span { background-color: #9bdfff; }
+
+/* 위치 안내의 항목 이름과 FAQ의 질문 */
+.post .label span,
+.post .question span { font-weight: 700; }
