@@ -47,6 +47,13 @@ http://localhost:8080 으로 접속합니다. 다른 포트를 쓰려면 환경 
 
 `./mvnw package`로 만든 `target/*.war`는 Tomcat 11용입니다. `jakarta.servlet`을 쓰므로 Tomcat 9 이하에서는 실행되지 않습니다.
 
+### 인터넷에 올리기
+
+`Dockerfile`은 WAR을 만들어 Tomcat 11에 넣고, 화면을 한 번씩 열어 JSP를 미리 변환해 둡니다. CPU가 적은 무료 서버에서 첫 화면이 늦게 열리지 않게 하기 위해서입니다.
+
+[Render](https://render.com)에서는 **New > Blueprint**로 이 저장소를 고르면 `render.yaml`의 설정대로 무료 서버가 만들어집니다.
+코드를 올릴 때마다 GitHub Actions가 테스트를 돌리고, 무료 서버와 같은 크기의 컨테이너에서 화면이 열리는지 확인합니다.
+
 ## 기술
 
 Java 21, Jakarta Servlet 6.1, JSP·JSTL, Maven, JUnit, 내장 Tomcat 11(개발 서버와 테스트용)

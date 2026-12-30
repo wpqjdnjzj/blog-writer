@@ -1,0 +1,40 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B verify
+
+  # 무료 서버와 같은 크기(CPU 0.1개, 메모리 512MB)로 켜서 화면이 열리는지 확인합니다.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t blog-writer .
+      - run: |
+          docker run -d --name app --cpus 0.1 --memory 512m -e PORT=10000 -p 10000:10000 blog-writer
+          start=$(date +%s)
+          curl -fsS -o /dev/null --retry 100 --retry-delay 2 --retry-all-errors http://localhost:10000/
+          echo "첫 화면이 열릴 때까지 $(( $(date +%s) - start ))초"
+          curl -fsSL -b jar -c jar -d action=sample http://localhost:10000/ | grep -q '4가지'
+          curl -fsS -b jar http://localhost:10000/design | grep -q '본문을 디자인까지 복사'
+          docker stats --no-stream app
+      - if: failure()
+        run: docker logs app

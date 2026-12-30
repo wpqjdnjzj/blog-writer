@@ -1,0 +1,8 @@
+# Render(https://render.com)에 무료로 올리는 설정입니다.
+services:
+  - type: web
+    name: blog-writer
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /css/style.css
