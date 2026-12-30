@@ -107,6 +107,30 @@ class WebFlowTest {
     }
 
     @Test
+    void AI의_답_대신_지시문을_붙여넣으면_저장하지_않고_알려_준다() throws Exception {
+        String notice = "AI에게 줄 지시문이 들어 있어 저장하지 않았습니다";
+        get("/memo?category=RESTAURANT");
+        String prompt = promptIn(post("/memo", "name", "온기국수", "area", "연남동", "phone", "02-000-0000").body());
+        HttpResponse<String> response = post("/check", "post", prompt);
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains(notice) && !response.body().contains("가장 중요한 규칙"), response.body());
+        assertFalse(get("/check").body().contains("온기국수 위치 및"));
+
+        post("/check", "post", "안녕하세요!\n\n■ 막국수\n쫄깃해요.");
+        String endingPrompt = promptIn(get("/ending").body());
+        response = post("/ending", "ending", endingPrompt);
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains(notice), response.body());
+        String checked = get("/check").body();
+        assertTrue(checked.contains("쫄깃해요.") && !checked.contains("가장 중요한 규칙") && !checked.contains(notice), checked);
+    }
+
+    private static String promptIn(String page) {
+        int start = page.indexOf('>', page.indexOf("<textarea id=\"prompt\"")) + 1;
+        return page.substring(start, page.indexOf("</textarea>", start)).replace("&#034;", "\"").replace("&#039;", "'");
+    }
+
+    @Test
     void 필수_칸이_비면_적은_내용을_남기고_다시_묻는다() throws Exception {
         get("/memo?category=RESTAURANT");
         HttpResponse<String> response = post("/memo", "name", "온기국수");

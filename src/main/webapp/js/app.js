@@ -9,6 +9,22 @@ document.addEventListener('submit', (event) => {
     if (message && !confirm(message)) event.preventDefault();
 });
 
+// 글자 수를 넘긴 붙여넣기는 브라우저가 말없이 자르므로 알려 주기
+document.addEventListener('input', ({ target }) => {
+    if (!(target.maxLength > 0)) return;
+    const full = target.value.length >= target.maxLength;
+    let note = target.parentElement.querySelector(':scope > .limit');
+    if (full && !note) {
+        note = document.createElement('p');
+        note.className = 'notice limit';
+        note.setAttribute('role', 'status');
+        note.textContent = `${target.maxLength.toLocaleString()}자까지만 들어갑니다. 뒷부분이 잘리지 않았는지 확인해 주세요.`;
+        target.after(note);
+    } else if (!full) {
+        note?.remove();
+    }
+});
+
 // 복사 버튼
 async function copyText(text) {
     try {

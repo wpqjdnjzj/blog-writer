@@ -104,7 +104,6 @@ textarea { display: block; resize: vertical; }
 .panel { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .panel h2 { margin: 0 0 8px; font-size: 16px; }
 .panel textarea { margin-bottom: 12px; background: var(--paper); font-size: 13px; }
-.next { display: inline-block; margin-top: 16px; font-weight: 700; }
 #check-form textarea { margin-bottom: 12px; }
 
 .moods { display: grid; gap: 8px; }
@@ -123,6 +122,11 @@ textarea { display: block; resize: vertical; }
 
 .notice { margin: 0 0 4px; padding: 10px 14px; background: #fff6d6; border-radius: 6px; }
 .notice.good { background: var(--accent-soft); }
+.notice.wrong { margin-bottom: 20px; background: #fde8e4; }
+.how { margin: 16px 0 20px; padding: 0; list-style: none; counter-reset: how; }
+.how li { position: relative; padding: 0 0 16px 36px; counter-increment: how; }
+.how li::before { content: counter(how); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; }
+.how p { margin: 0 0 8px; }
 .findings { margin: 0; padding: 0; list-style: none; }
 .findings li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .findings p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }

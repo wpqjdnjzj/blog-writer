@@ -25,6 +25,11 @@ public class EndingServlet extends HttpServlet {
             Requests.redirect(request, response, "/check");
             return;
         }
+        show(request, response, draft);
+    }
+
+    private void show(HttpServletRequest request, HttpServletResponse response, Draft draft)
+            throws ServletException, IOException {
         String body = Ending.bodyOf(draft.getPost());
         CheckResult result = new FactChecker().check(body, draft.toMemo(), draft.getKeywords());
         request.setAttribute("openFindings", result.without(draft.getConfirmed()).findings().size());
@@ -35,11 +40,17 @@ public class EndingServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Draft draft = Requests.draft(request);
         String ending = Requests.text(request, "ending", MAX_ENDING);
         if (!draft.hasPost() || ending.isEmpty()) {
             Requests.redirect(request, response, "/ending");
+            return;
+        }
+        if (PromptBuilder.isPrompt(ending)) {
+            request.setAttribute("pastedPrompt", true);
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            show(request, response, draft);
             return;
         }
         draft.setPost(Ending.attach(draft.getPost(), ending));

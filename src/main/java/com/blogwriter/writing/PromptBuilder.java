@@ -12,9 +12,16 @@ import java.util.stream.IntStream;
 /** AI 채팅에 붙여넣을 지시문을 만듭니다. */
 public class PromptBuilder {
 
+    private static final String MAIN_RULE = "[가장 중요한 규칙: ";
+    private static final String RECHECK = "아래 [메모]와 [글]을 비교해서,";
     private static final String INFO_RULE = "- " + InfoBlock.MARK + " 순서에는 다른 말 없이 " + InfoBlock.MARK + "라고만 한 줄 써."
             + " 주소, 영업시간, 전화번호, 주차 안내를 내가 그 자리에 직접 넣을 거니까 본문에 목록으로 다시 쓰지 마.\n";
     private static final String LINE_RULE = "- 휴대폰에서 읽기 편하게 한 줄을 15~30자쯤에서 자연스럽게 끊어 줄을 바꾸고, 2~5줄마다 한 줄을 비워.";
+
+    /** AI의 답이 아니라 여기서 만든 지시문을 붙여넣은 글인지 알려 줍니다. */
+    public static boolean isPrompt(String text) {
+        return text.contains(MAIN_RULE) || text.contains(RECHECK);
+    }
 
     /** 메모를 블로그 본문으로 다듬는 지시문입니다. 꿀팁, FAQ, 결론은 본문을 확인한 뒤 ending으로 따로 씁니다. */
     public String writing(Memo memo, Mood mood, String nickname, List<String> keywords) {
@@ -22,7 +29,7 @@ public class PromptBuilder {
         String prompt = """
                 내가 직접 경험하고 적은 메모를 네이버 블로그 글로 다듬어 줘.
 
-                [가장 중요한 규칙: 메모에 있는 사실만 쓰기]
+                %s메모에 있는 사실만 쓰기]
                 - 메모에 없는 이름, 가격, 시간, 숫자, 재료, 서비스, 함께 간 사람, 경험을 새로 만들지 마.
                 - 내가 적은 느낌은 표현만 다듬어. 소리, 냄새, 편안함처럼 그럴듯한 장면이나 평가도 메모에 없으면 쓰지 마.
                 - 이름, 가격, 주소, 전화번호, 시간은 메모 그대로 옮겨.
@@ -43,6 +50,7 @@ public class PromptBuilder {
                 - 길이는 공백 제외 %s 정도. 채울 내용이 없으면 더 짧아도 돼.
                 - 완성된 글만 출력하고 설명은 붙이지 마.
                 """.formatted(
+                MAIN_RULE,
                 emptyFieldRule(memo),
                 info.isEmpty() ? "" : INFO_RULE,
                 mood.getLabel(),
@@ -69,7 +77,7 @@ public class PromptBuilder {
         String prompt = """
                 아래 [본문]은 내가 사실을 확인한 네이버 블로그 글이야. 본문 뒤에 이어 붙일 마무리를 써 줘.
 
-                [가장 중요한 규칙: 본문에 있는 사실만 쓰기]
+                %s본문에 있는 사실만 쓰기]
                 - 본문에 없는 이름, 가격, 시간, 숫자, 서비스, 경험을 새로 만들지 마.
                 - 주차와 예약이 되는지 안 되는지는 본문과 똑같이 써.
                 - 본문은 다시 쓰지 말고 아래 세 부분만 써. 제목은 그대로 옮겨.
@@ -89,7 +97,7 @@ public class PromptBuilder {
                 [형식]
                 %s
                 - #, *, - 같은 마크다운 기호는 쓰지 마. 완성된 글만 출력하고 설명은 붙이지 마.
-                """.formatted(Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getGuide(), LINE_RULE);
+                """.formatted(MAIN_RULE, Ending.TIPS, Ending.FAQ, Ending.SUMMARY, mood.getLabel(), mood.getGuide(), LINE_RULE);
         List<String> unused = keywords.stream().filter(word -> !body.contains(word)).toList();
         if (!unused.isEmpty()) {
             prompt += """
@@ -104,8 +112,8 @@ public class PromptBuilder {
 
     /** 규칙으로 찾기 어려운 느낌이나 경험을 AI가 메모와 비교하게 하는 지시문입니다. */
     public String recheck(Memo memo, String post) {
-        return """
-                아래 [메모]와 [글]을 비교해서, 글에는 있지만 메모에는 근거가 없는 내용을 모두 찾아 줘.
+        return RECHECK + """
+                 글에는 있지만 메모에는 근거가 없는 내용을 모두 찾아 줘.
                 이름, 재료, 느낌, 경험, 함께 간 사람, 서비스, 숫자를 특히 꼼꼼히 봐.
                 표현만 다듬은 문장은 문제로 보지 마.
                 찾은 문장마다 "문장 / 메모에 없는 부분 / 고친 문장" 순서로 정리하고, 없으면 "없음"이라고만 답해.

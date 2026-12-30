@@ -29,6 +29,11 @@ public class CheckServlet extends HttpServlet {
             Requests.redirect(request, response, "/memo");
             return;
         }
+        show(request, response, draft);
+    }
+
+    private void show(HttpServletRequest request, HttpServletResponse response, Draft draft)
+            throws ServletException, IOException {
         draft.updateInfo();
         if (!draft.getPost().isEmpty()) {
             Memo memo = draft.toMemo();
@@ -47,13 +52,20 @@ public class CheckServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Draft draft = Requests.draft(request);
         if (!draft.isReady()) {
             Requests.redirect(request, response, "/memo");
             return;
         }
-        draft.setPost(Requests.text(request, "post", MAX_POST));
+        String post = Requests.text(request, "post", MAX_POST);
+        if (PromptBuilder.isPrompt(post)) {
+            request.setAttribute("pastedPrompt", true);
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            show(request, response, draft);
+            return;
+        }
+        draft.setPost(post);
         String confirm = request.getParameter("confirm");
         if (confirm != null) {
             draft.getConfirmed().add(confirm);

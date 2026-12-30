@@ -33,6 +33,15 @@ class PromptBuilderTest {
     }
 
     @Test
+    void 여기서_만든_지시문과_AI가_쓴_글을_구분한다() {
+        String post = "제목: 온기국수\n\n안녕하세요!\n\n[위치 정보]\n\n■ 막국수\n쫄깃해요.";
+        assertFalse(PromptBuilder.isPrompt(post));
+        assertTrue(PromptBuilder.isPrompt(builder.writing(memo, Mood.PLAIN, "", List.of())));
+        assertTrue(PromptBuilder.isPrompt(builder.ending(post, Mood.PLAIN, List.of())));
+        assertTrue(PromptBuilder.isPrompt("재확인해 줘\n" + builder.recheck(memo, post)));
+    }
+
+    @Test
     void 분위기와_닉네임과_단어를_넣는다() {
         String prompt = builder.writing(memo, Mood.CALM, "하루", List.of("연남동 맛집", "연남동 국수"));
         assertTrue(prompt.contains(Mood.CALM.getGuide()) && prompt.contains("\"하루\"") && prompt.contains("연남동 맛집, 연남동 국수"));

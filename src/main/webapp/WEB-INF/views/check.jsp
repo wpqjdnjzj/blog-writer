@@ -4,11 +4,12 @@
 <c:set var="root" value="${pageContext.request.contextPath}"/>
 <t:layout title="사실 확인" step="${3}">
     <h1>메모와 다른 내용이 있는지 확인하세요</h1>
+    <t:pasted-prompt href="${root}/prompt"/>
     <div class="columns">
         <form id="check-form" method="post" action="${root}/check">
             <label class="block-label" for="post">AI가 써 준 글</label>
             <textarea id="post" name="post" rows="22" maxlength="${maxPost}"
-                      placeholder="AI가 써 준 글을 붙여넣으세요. 여기서 바로 고칠 수도 있습니다."><c:out value="${draft.post}"/></textarea>
+                      placeholder="지시문이 아니라 AI가 써 준 글을 붙여넣으세요. 여기서 바로 고칠 수도 있습니다."><c:out value="${draft.post}"/></textarea>
             <div class="actions">
                 <button class="button primary">${empty result ? '확인하기' : '다시 확인'}</button>
                 <span class="help" id="edited" role="status" hidden>고친 내용이 있습니다. 다시 확인을 눌러 주세요.</span>

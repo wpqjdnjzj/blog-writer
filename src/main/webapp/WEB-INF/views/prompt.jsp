@@ -39,18 +39,13 @@
 
         <section class="panel" aria-labelledby="prompt-title">
             <h2 id="prompt-title">AI에게 줄 지시문</h2>
-            <p class="help">복사해서 무료 AI 채팅에 붙여넣으세요. 메모 내용이 그 서비스로 전달되니 개인정보는 적지 마세요.</p>
-            <textarea id="prompt" rows="18" readonly><c:out value="${prompt}"/></textarea>
-            <div class="actions">
-                <button class="button primary" type="button" data-copy="prompt">지시문 복사</button>
-                <a class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-                <a class="button" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a>
-                <a class="button" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
-            </div>
+            <t:send-to-ai prompt="${prompt}" rows="12">
+                <p>AI가 써 준 글을 복사해 다음 화면에 붙여넣으세요.</p>
+                <a class="button" href="${root}/check">글을 받았어요</a>
+            </t:send-to-ai>
             <c:if test="${hasInfo}">
-                <p class="help after">AI가 쓴 글의 [위치 정보] 자리에는 다음 단계에서 주소와 주차 안내가 자동으로 들어갑니다.</p>
+                <p class="help">AI가 쓴 글의 [위치 정보] 자리에는 다음 단계에서 주소와 주차 안내가 자동으로 들어갑니다.</p>
             </c:if>
-            <a class="next" href="${root}/check">글을 받았다면 사실 확인으로</a>
         </section>
     </div>
 </t:layout>
