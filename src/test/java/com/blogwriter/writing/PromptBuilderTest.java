@@ -57,13 +57,13 @@ class PromptBuilderTest {
     }
 
     @Test
-    void 메모가_적으면_짧은_글을_요청한다() {
-        assertEquals("400~700자", builder.targetLength(memo));
-        assertEquals("1,000~1,500자",
+    void 메모가_적으면_짧은_글을_많으면_긴_글을_요청한다() {
+        assertEquals("300~500자", builder.targetLength(memo));
+        assertEquals("900~1,200자",
                 builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가".repeat(300)))));
-        assertEquals("1,800~2,500자",
-                builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가".repeat(600)))));
-        assertEquals("400~700자",
+        assertEquals("6,000~8,000자",
+                builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가 ".repeat(1_500), "tip", "나".repeat(500)))));
+        assertEquals("300~500자",
                 builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("parking", "가".repeat(600)))));
     }
 }

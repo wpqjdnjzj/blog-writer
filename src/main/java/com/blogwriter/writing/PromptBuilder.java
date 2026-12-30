@@ -47,7 +47,8 @@ public class PromptBuilder {
                 - 첫 줄은 "제목: ..."으로 시작하고, 제목은 35자 이내로 써.
                 - 중제목은 "■ %s"처럼 한 줄로 써. 도입부에는 중제목을 붙이지 마. #, *, - 같은 마크다운 기호는 쓰지 마.
                 %s
-                - 길이는 공백 제외 %s 정도. 채울 내용이 없으면 더 짧아도 돼.
+                - 길이는 공백 제외 %s. 짧게 요약하지 말고, 메모에 적은 내용을 하나도 빠뜨리지 말고 한 가지마다 3~5문장으로 풀어 써.
+                  왜 좋았는지 이어서 말하고, 앞뒤 내용을 연결하는 문장으로 늘려. 메모에 없는 사실을 더하거나 같은 말을 되풀이해서 늘리지는 마.
                 - 완성된 글만 출력하고 설명은 붙이지 마.
                 """.formatted(
                 MAIN_RULE,
@@ -151,18 +152,18 @@ public class PromptBuilder {
                 + empty.stream().map(FormField::label).collect(Collectors.joining(", ")) + "\n";
     }
 
-    /** 메모가 적은데 긴 글을 요구하면 AI가 내용을 지어내므로 메모 양에 맞춥니다. 위치 안내는 따로 넣으므로 세지 않습니다. */
+    /** 메모를 적게 쓰면 짧은 글, 많이 쓰면 긴 글이 되도록 메모 양에 맞춥니다. 위치 안내는 따로 넣으므로 세지 않습니다. */
     String targetLength(Memo memo) {
         int length = memo.filledFields().stream()
                 .filter(field -> !InfoBlock.contains(field.id()))
                 .mapToInt(field -> memo.get(field.id()).replaceAll("\\s", "").length())
                 .sum();
-        if (length < 120) {
-            return "400~700자";
-        }
-        if (length < 300) {
-            return "700~1,000자";
-        }
-        return length < 600 ? "1,000~1,500자" : "1,800~2,500자";
+        int from = Math.max(300, roundToHundred(length * 3));
+        int to = Math.max(500, roundToHundred(length * 4));
+        return String.format("%,d~%,d자", from, to);
+    }
+
+    private static int roundToHundred(double length) {
+        return (int) Math.round(length / 100) * 100;
     }
 }

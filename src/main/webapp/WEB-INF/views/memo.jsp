@@ -23,11 +23,11 @@
                             <label for="f-${field.id}">${field.label}<c:if test="${field.required}"> <em>필수</em></c:if></label>
                             <c:choose>
                                 <c:when test="${field.size == 'long'}">
-                                    <textarea id="f-${field.id}" name="${field.id}" rows="3" maxlength="1000"
+                                    <textarea id="f-${field.id}" name="${field.id}" rows="3" maxlength="3000"
                                               placeholder="${field.placeholder}"><c:out value="${draft.values[field.id]}"/></textarea>
                                 </c:when>
                                 <c:otherwise>
-                                    <input id="f-${field.id}" name="${field.id}" type="text" maxlength="1000"
+                                    <input id="f-${field.id}" name="${field.id}" type="text" maxlength="3000"
                                            placeholder="${field.placeholder}" value="<c:out value="${draft.values[field.id]}"/>"
                                            ${lacking ? 'aria-invalid="true"' : ''} ${field.required ? 'required' : ''}>
                                 </c:otherwise>
