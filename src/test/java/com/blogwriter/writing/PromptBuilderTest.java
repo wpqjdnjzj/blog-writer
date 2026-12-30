@@ -1,0 +1,47 @@
+package com.blogwriter.writing;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.blogwriter.form.Category;
+import com.blogwriter.form.Memo;
+import com.blogwriter.form.Mood;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class PromptBuilderTest {
+
+    private final PromptBuilder builder = new PromptBuilder();
+    private final Memo memo = Memo.of(Category.RESTAURANT, Map.of("name", "온기국수", "area", "연남동", "review", "면이 쫄깃해요"));
+
+    @Test
+    void 적은_내용은_넣고_비운_칸은_언급하지_말라고_한다() {
+        String prompt = builder.writing(memo, Mood.PLAIN, "", List.of());
+        assertTrue(prompt.contains("- 가게 이름: 온기국수\n- 지역: 연남동\n- 대표 메뉴를 먹어 본 느낌: 면이 쫄깃해요"), prompt);
+        String rule = prompt.lines().filter(line -> line.contains("언급하지 마")).findFirst().orElseThrow();
+        assertTrue(rule.contains("교통·주차") && rule.contains("곁들인 메뉴를 먹어 본 느낌"), rule);
+        assertFalse(rule.contains("대표 메뉴를 먹어 본 느낌"), rule);
+    }
+
+    @Test
+    void 분위기와_닉네임과_단어를_넣는다() {
+        String prompt = builder.writing(memo, Mood.CALM, "하루", List.of("연남동 맛집", "연남동 국수"));
+        assertTrue(prompt.contains(Mood.CALM.getGuide()) && prompt.contains("\"하루\"") && prompt.contains("연남동 맛집, 연남동 국수"));
+        assertFalse(builder.writing(memo, Mood.CALM, "", List.of()).contains("자연스럽게 넣을 단어"));
+    }
+
+    @Test
+    void 메모에_퍼센트_기호가_있어도_그대로_넣는다() {
+        Memo percent = Memo.of(Category.RESTAURANT, Map.of("name", "온기국수", "area", "연남동", "review", "만족도 100%s"));
+        assertTrue(builder.writing(percent, Mood.PLAIN, "50%d", List.of("100%")).contains("만족도 100%s"));
+    }
+
+    @Test
+    void 메모가_적으면_짧은_글을_요청한다() {
+        assertEquals("400~700자", builder.targetLength(memo));
+        assertEquals("1,000~1,500자",
+                builder.targetLength(Memo.of(Category.RESTAURANT, Map.of("review", "가".repeat(300)))));
+    }
+}
