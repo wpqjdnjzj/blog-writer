@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- 다른 사이트에서 보낸 POST에는 세션 쿠키를 붙이지 않습니다. -->
+    <CookieProcessor sameSiteCookies="lax"/>
+</Context>

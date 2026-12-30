@@ -1,0 +1,133 @@
+package com.blogwriter.web;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.blogwriter.DevServer;
+import com.blogwriter.form.Category;
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.apache.catalina.startup.Tomcat;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/** 내장 Tomcat을 켜고 실제 화면을 요청합니다. 테스트마다 새 세션을 씁니다. */
+class WebFlowTest {
+
+    private static Tomcat tomcat;
+    private static String base;
+
+    private final HttpClient client = HttpClient.newBuilder()
+            .cookieHandler(new CookieManager())
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+    @BeforeAll
+    static void startServer() throws Exception {
+        tomcat = DevServer.start(0);
+        base = "http://localhost:" + tomcat.getConnector().getLocalPort();
+    }
+
+    @AfterAll
+    static void stopServer() throws Exception {
+        tomcat.stop();
+        tomcat.destroy();
+    }
+
+    private HttpResponse<String> get(String path) throws Exception {
+        return client.send(HttpRequest.newBuilder(URI.create(base + path)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** 이름과 값을 번갈아 받습니다. */
+    private HttpResponse<String> post(String path, String... pairs) throws Exception {
+        String body = IntStream.range(0, pairs.length / 2)
+                .mapToObj(i -> pairs[i * 2] + "=" + URLEncoder.encode(pairs[i * 2 + 1], StandardCharsets.UTF_8))
+                .collect(Collectors.joining("&"));
+        return client.send(HttpRequest.newBuilder(URI.create(base + path))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void 메모부터_사실_확인까지_이어진다() throws Exception {
+        assertTrue(get("/memo?category=CAFE").body().contains("카페 이름"));
+        HttpResponse<String> prompt = post("/memo", "name", "느린오후", "area", "연남동", "main", "밤 라떼", "price", "6,500원");
+        assertEquals("/prompt", prompt.uri().getPath());
+        assertTrue(prompt.body().contains("- 카페 이름: 느린오후"), prompt.body());
+
+        String chosen = post("/prompt", "mood", "CALM", "keyword", "연남동 카페", "custom", "조용한 카페").body();
+        assertTrue(chosen.contains("연남동 카페, 조용한 카페") && chosen.contains("[분위기: 잔잔한 일기처럼]"), chosen);
+
+        String checked = post("/check", "post", "제목: 느린오후\r\n\r\n밤 라떼는 7,000원이고 주차도 돼요.").body();
+        assertTrue(checked.contains("2가지") && checked.contains("<mark>7,000원</mark>") && checked.contains("<mark>주차</mark>"), checked);
+
+        String confirmed = post("/check", "post", "제목: 느린오후\n\n밤 라떼는 6,500원이고 주차도 돼요.", "confirm", "topic:주차").body();
+        assertTrue(confirmed.contains("규칙으로 찾을 수 있는 문제는 없습니다"), confirmed);
+    }
+
+    @Test
+    void 필수_칸이_비면_적은_내용을_남기고_다시_묻는다() throws Exception {
+        get("/memo?category=RESTAURANT");
+        HttpResponse<String> response = post("/memo", "name", "온기국수");
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains("필수 칸을 적어 주세요") && response.body().contains("value=\"온기국수\""));
+        assertEquals("/memo", get("/check").uri().getPath());
+    }
+
+    @Test
+    void 카테고리를_고르지_않으면_첫_화면으로_간다() throws Exception {
+        for (String path : new String[] {"/memo", "/prompt", "/check", "/memo?category=WRONG"}) {
+            assertEquals("/", get(path).uri().getPath(), path);
+        }
+        assertEquals("/", post("/memo", "name", "온기국수").uri().getPath());
+        post("/prompt", "mood", "WRONG");
+        post("/check");
+    }
+
+    @Test
+    void 입력한_HTML은_그대로_글자로_보인다() throws Exception {
+        String attack = "\"><script>alert(1)</script>";
+        get("/memo?category=RESTAURANT");
+        String pages = post("/memo", "name", attack, "area", attack, "review", "</textarea>" + attack, "nickname", attack).body()
+                + get("/memo").body() + get("/").body()
+                + post("/prompt", "mood", "PLAIN", "custom", attack).body()
+                + post("/check", "post", "제목: " + attack + "\n</textarea>" + attack + " 주차").body();
+        assertFalse(pages.contains("<script>alert"), "이스케이프하지 않은 곳이 있습니다.");
+        assertTrue(pages.contains("&lt;script&gt;alert(1)"));
+    }
+
+    @Test
+    void 예시는_일부러_넣은_오류_네_가지를_찾는다() throws Exception {
+        String body = post("/", "action", "sample").body();
+        assertTrue(body.contains("4가지"), body);
+        for (String word : new String[] {"동료", "12,000원", "국내산", "주차"}) {
+            assertTrue(body.contains("<mark>" + word + "</mark>"), word);
+        }
+        assertFalse(post("/", "action", "reset").body().contains("쓰던 글이 있습니다"));
+    }
+
+    @Test
+    void 모든_카테고리의_메모_화면이_열린다() throws Exception {
+        for (Category category : Category.values()) {
+            HttpResponse<String> response = get("/memo?category=" + category.name());
+            assertEquals(200, response.statusCode(), category.name());
+            assertTrue(response.body().contains(category.getLabel() + " 메모"));
+        }
+    }
+
+    @Test
+    void 없는_주소는_안내_화면을_보여_준다() throws Exception {
+        HttpResponse<String> response = get("/nothing");
+        assertEquals(404, response.statusCode());
+        assertTrue(response.body().contains("찾을 수 없는 주소입니다"), response.body());
+    }
+}

@@ -1,0 +1,84 @@
+// 화면을 편하게 하는 기능만 있습니다. 지시문 만들기와 사실 확인은 모두 서버에서 합니다.
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+
+// 지우기 전에 한 번 묻기
+document.addEventListener('submit', (event) => {
+    const message = event.target.dataset.confirm;
+    if (message && !confirm(message)) event.preventDefault();
+});
+
+// 복사 버튼
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        return copied;
+    }
+}
+
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    const source = $(button.dataset.copy);
+    const copied = await copyText(source.value ?? source.textContent);
+    button.dataset.label ??= button.textContent;
+    button.textContent = copied ? '복사했습니다' : '복사하지 못했습니다';
+    setTimeout(() => { button.textContent = button.dataset.label; }, 1800);
+});
+
+// 분위기나 단어를 고르면 새로고침 없이 지시문만 바꾸기
+const promptForm = $('prompt-form');
+if (promptForm) {
+    const max = Number(promptForm.dataset.maxKeywords);
+    const boxes = [...promptForm.querySelectorAll('[name=keyword]')];
+    const limit = () => {
+        const full = boxes.filter((box) => box.checked).length >= max;
+        boxes.forEach((box) => { box.disabled = full && !box.checked; });
+    };
+    let latest = 0;
+    limit();
+    promptForm.addEventListener('change', async (event) => {
+        if (event.target.name === 'custom') return;
+        limit();
+        const turn = ++latest;
+        const data = new FormData(promptForm);
+        data.delete('custom');
+        const response = await fetch(promptForm.action, { method: 'POST', body: new URLSearchParams(data) });
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const prompt = page.getElementById('prompt');
+        if (!prompt) location.reload();
+        else if (turn === latest) $('prompt').value = prompt.value;
+    });
+}
+
+// 사실 확인: 글에서 위치 보기, 고친 뒤에는 다시 확인하기 전까지 복사 막기
+const post = $('post');
+if (post) {
+    const guarded = [...document.querySelectorAll('[data-needs-check]:not(:disabled)')];
+    const update = () => {
+        const edited = guarded.length > 0 && post.value !== post.defaultValue;
+        $('edited').hidden = !edited;
+        guarded.forEach((button) => { button.disabled = edited; });
+    };
+    post.addEventListener('input', update);
+    update();
+
+    document.querySelectorAll('[data-find]').forEach((button) => button.addEventListener('click', () => {
+        const word = button.dataset.find;
+        let start = Number(button.dataset.at);
+        if (!post.value.startsWith(word, start)) start = post.value.indexOf(word);
+        if (start < 0) return;
+        post.focus();
+        post.setSelectionRange(start, start + word.length);
+        post.scrollTop = post.scrollHeight * (start / post.value.length) - post.clientHeight / 2;
+    }));
+}
